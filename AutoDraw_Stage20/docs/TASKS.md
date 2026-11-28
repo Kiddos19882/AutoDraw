@@ -1,8 +1,12 @@
+**ENGINE-001 S5 FIRST NEXT A34:** [A34 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a34--a336-rdp-2-full-live-replay-with-p1-2026-11-29).
+- [x] Pin A33.6 RDP 2 plan, integrate separate Tab 8 entry and shared Stage6 routing; local syntax and archive loader checks PASS.
+- [ ] Operator A34 live replay and collect complete run directory (report/Monitor/Bridge logs and before/after/failure PNG); valid run-bound CHALK delta only. E4/E5 NOT_RUN.
+
 **ENGINE-001 S5 A33:** [A33 results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a33--fixed-count-vertex-simplification-2026-11-29).
 - [x] Preregister fixed-count simplification, implement six arms, local E2 and native E3 2/2 PASS, archive audit PASS.
 - [ ] User visual review of full and contour PNGs (especially RDP .5 and 1); do not replace A32 or production baseline until explicit acceptance. Exact CHALK/E4/E5 NOT_RUN.
 
-**ENGINE-001 S5 FIRST NEXT A32:** [A32 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a32--a316-full-live-replay-with-p1-2026-11-28).
+**ENGINE-001 S5 A32 (available comparison replay):** [A32 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a32--a316-full-live-replay-with-p1-2026-11-28).
 - [x] Freeze A31.6 and integrate pinned full-plan loader, replace A28.7 Tab 8 opt-in button, preserve shared Stage6/P1 safety and report identity (E1).
 - [ ] Operator A32 game replay with confirmed palette/calibration, clean board and smoothing off; preserve report/strokes/Monitor/Bridge logs and before/after/failure PNG. Full replay subject to quota reserve; exact CHALK only if run-bound verified. E4/E5 NOT_RUN.
 
