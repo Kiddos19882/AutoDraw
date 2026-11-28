@@ -1556,15 +1556,20 @@ class Stage6App:
 
     def start_a28_single_run(
         self, *, paths, profile, raw_brush_control, driver, bridge_root,
-        session_id, output_dir, stop_event, log, finished_callback=None,
+        session_id, output_dir, stop_event, log, finished_callback=None, experiment="A32",
     ) -> bool:
-        """A32 replay: borrow the confirmed slider track and shared Stage6 ownership."""
+        """A32/A34 replay: borrow the confirmed slider track and shared Stage6 ownership."""
+        if experiment not in ("A32", "A34"):
+            raise ValueError("Unknown frozen live experiment")
         if self.running or stop_event.is_set():
-            raise RuntimeError("Stage6 busy or A32 stopped")
+            raise RuntimeError(f"Stage6 busy or {experiment} stopped")
         # Read Tk fields on the UI thread, just as FILL and ordinary drawing do.
         calibration = self._read_brush_slider_calibration(check_area=False)
         from engine001_a285_native import NativeLiveReplay
-        from engine001_a32_live import report_identity, validate_paths
+        if experiment == "A34":
+            from engine001_a34_live import report_identity, validate_paths
+        else:
+            from engine001_a32_live import report_identity, validate_paths
         from engine001_a28_live import error_summary
         def worker():
             try:
@@ -1581,9 +1586,9 @@ class Stage6App:
             except Exception as exc:
                 result = {"status": "BLOCKED", "exact_CHALK": None,
                           "reason": error_summary(exc)}
-            self.root.after(0, self._finish_a28_single_run, result, finished_callback)
+            self.root.after(0, self._finish_a28_single_run, result, finished_callback, experiment)
         return self._start_isolated_stage6_worker(
-            worker, label="A32 Stage6", thread_name="A32-Stage6",
+            worker, label=f"{experiment} Stage6", thread_name=f"{experiment}-Stage6",
             stop_event=stop_event,
         )
 
@@ -1595,9 +1600,9 @@ class Stage6App:
             state="normal" if self.execution_plan is not None and self.area is not None else "disabled"
         )
 
-    def _finish_a28_single_run(self, result, callback):
+    def _finish_a28_single_run(self, result, callback, experiment="A32"):
         self._release_isolated_stage6_owner()
-        self.execution_state_var.set(f"Состояние: A32 {result.get('status', 'BLOCKED')}")
+        self.execution_state_var.set(f"Состояние: {experiment} {result.get('status', 'BLOCKED')}")
         if callable(callback):
             callback(result)
 

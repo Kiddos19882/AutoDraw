@@ -93,6 +93,42 @@ class UnifiedAppCoreTests(unittest.TestCase):
         gate.assert_called_once_with([], {"colors": [1]})
         error.assert_not_called()
 
+    def test_a34_ui_uses_rdp2_archive_and_separate_startup_report(self):
+        from chalk_fill_ui import Fill001Tab
+        from engine001_a34_live import report_identity
+        tab = object.__new__(Fill001Tab)
+        tab._firefox_thread = None
+        tab.root = Mock()
+        tab.output_dir = Path(self._data_tempdir.name)
+        tab.get_a28_palette_profile = Mock(return_value=(Path("saved.json"), {"colors": [1]}))
+        tab.brush_tab = Mock()
+        tab.on_a28_run = Mock()
+        tab.start_firefox_monitor = Mock()
+        paths = [{"points": [{"x": 1, "y": 1}, {"x": 2, "y": 2}]}]
+        with patch("chalk_fill_ui.filedialog.askopenfilename", return_value="a33.zip") as dialog, \
+             patch("engine001_a34_live.load_plan", return_value=(paths, b"rdp2", b"a31")) as load, \
+             patch("engine001_a285_native.palette_targets") as gate, \
+             patch("chalk_fill_ui.messagebox.askyesno", return_value=True), \
+             patch("chalk_fill_ui.messagebox.showerror") as error:
+            tab.start_a28_live("A34")
+        self.assertIn("A34", dialog.call_args.kwargs["title"])
+        load.assert_called_once_with("a33.zip")
+        gate.assert_called_once_with(paths, {"colors": [1]})
+        error.assert_not_called()
+        tab.start_firefox_monitor.assert_called_once_with()
+        pending_paths, out, _, _, experiment = tab._a28_pending
+        self.assertIs(pending_paths, paths)
+        self.assertEqual(experiment, "A34")
+        self.assertEqual(out.parent.name, "engine001_s5_a34_native")
+        self.assertEqual((out / "a33-rdp2-native-reference.png").read_bytes(), b"rdp2")
+        self.assertEqual((out / "a31-native-control.png").read_bytes(), b"a31")
+        tab._finish_a28_startup("test")
+        report = json.loads((out / "report.json").read_text("utf-8"))
+        self.assertEqual({k: report[k] for k in report_identity()}, report_identity())
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertIsNone(report["exact_CHALK"])
+        self.assertIsNone(tab._a28_pending)
+
     def test_a28_reuses_tab2_normalized_slider_and_shared_owner(self):
         executor=object.__new__(integrated_app.Stage6App)
         executor.running=False
@@ -132,6 +168,20 @@ class UnifiedAppCoreTests(unittest.TestCase):
                 self.assertEqual(replay.call_args.kwargs["plan_identity"],report_identity())
                 self.assertIs(replay.call_args.kwargs["plan_validator"],validate_paths)
                 self.assertIs(replay.call_args.args[2],stop)
+                replay.return_value.run.assert_called_once_with([])
+                replay.reset_mock()
+                self.assertTrue(executor.start_a28_single_run(
+                    paths=[],profile={},raw_brush_control=control,driver=None,
+                    bridge_root=Path("unused"),session_id="test",output_dir=Path("unused"),
+                    stop_event=stop,log=lambda _:None,experiment="A34",
+                ))
+                self.assertIs(owner.call_args.kwargs["stop_event"],stop)
+                self.assertEqual(owner.call_args.kwargs["label"], "A34 Stage6")
+                owner.call_args.args[0]()
+                from engine001_a34_live import report_identity as a34_identity, validate_paths as a34_validate
+                self.assertEqual(replay.call_args.kwargs["plan_identity"],a34_identity())
+                self.assertIs(replay.call_args.kwargs["plan_validator"],a34_validate)
+                self.assertEqual(replay.call_args.kwargs["brush_control"],track)
                 replay.return_value.run.assert_called_once_with([])
         executor.running=True
         with self.assertRaises(RuntimeError):

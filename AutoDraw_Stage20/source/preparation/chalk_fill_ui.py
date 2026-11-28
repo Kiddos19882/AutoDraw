@@ -191,6 +191,10 @@ class Fill001Tab:
             bridge_controls, text="A32: A31.6 R6 / 20% — Stage6 мышь + Monitor + Bridge",
             command=self.start_a28_live,
         ).pack(anchor="w", pady=(5, 0))
+        ttk.Button(
+            bridge_controls, text="A34: A33.6 RDP 2 px — Stage6 мышь + Monitor + Bridge",
+            command=lambda: self.start_a28_live("A34"),
+        ).pack(anchor="w", pady=(5, 0))
         ttk.Checkbutton(
             bridge_controls,
             text="После ROI выполнить один V5 через Stage6 (только при pointCount=1 и проверенной кисти)",
@@ -421,16 +425,27 @@ class Fill001Tab:
         except tk.TclError:
             pass
 
-    def start_a28_live(self) -> None:
-        """A32: use existing Firefox worker, physical Stage6 tool selection and drawing."""
+    def start_a28_live(self, experiment: str = "A32") -> None:
+        """Opt-in frozen A32/A34 replay on the same Firefox and Stage6 owner."""
         if self._firefox_thread is not None and self._firefox_thread.is_alive():
             self.bridge_status_var.set("BLOCKED: Firefox уже занят.")
             return
         from engine001_a28_live import error_summary
-        from engine001_a32_live import load_plan
         from engine001_a285_native import palette_targets
+        if experiment == "A32":
+            from engine001_a32_live import load_plan
+            archive_name = "S5-A31-R6-budgeted-blossom"
+            label = "A32 — A31.6 R6 / 20%"
+            reference_name, control_name = "a31-native-reference.png", "a27-native-control.png"
+        elif experiment == "A34":
+            from engine001_a34_live import load_plan
+            archive_name = "S5-A33-fixed-count-vertices"
+            label = "A34 — A33.6 RDP 2 px (эксперимент)"
+            reference_name, control_name = "a33-rdp2-native-reference.png", "a31-native-control.png"
+        else:
+            raise ValueError("Unknown frozen live experiment")
         selected = filedialog.askopenfilename(
-            parent=self.root, title="A32: оригинальный ZIP S5-A31-R6-budgeted-blossom",
+            parent=self.root, title=f"{experiment}: оригинальный ZIP {archive_name}",
             filetypes=(("ZIP", "*.zip"),),
         )
         if not selected:
@@ -438,31 +453,32 @@ class Fill001Tab:
         try:
             paths, reference, control_reference = load_plan(selected)
             if not callable(self.get_a28_palette_profile):
-                raise ValueError("A32: источник сохранённой палитры вкладки 3 не подключён.")
+                raise ValueError(f"{experiment}: источник сохранённой палитры вкладки 3 не подключён.")
             palette_path, profile = self.get_a28_palette_profile()
             palette_targets(paths, profile)  # require exact confirmed colors before Firefox
             control = self.brush_tab.get_brush_control()
             if not callable(self.on_a28_run):
-                raise ValueError("A32: общий исполнитель Stage6 не подключён.")
+                raise ValueError(f"{experiment}: общий исполнитель Stage6 не подключён.")
             # Tab 9 endpoints are retained as diagnostic data only. Stage6 owns the
             # confirmed track (including the shared averaging of the two Y values).
             if not messagebox.askyesno(
-                "A32 — A31.6 R6 / 20%", f"План: {len(paths)} штрихов.\nПалитра вкладки 3: {palette_path.name} ({len(profile['colors'])} цветов).\n"
+                label, f"План: {len(paths)} штрихов, {sum(len(p['points']) for p in paths)} вершин.\nПалитра вкладки 3: {palette_path.name} ({len(profile['colors'])} цветов).\n"
                 "Откройте чистую тестовую доску, видимую палитру и ползунок; выключите сглаживание. "
                 "Stage6 управляет физической мышью, резерв 300 CHALK, Alt/Stop для остановки; без Clear. Продолжить?",
                 icon="warning", parent=self.root,
             ):
                 return
-            out = self.output_dir / "engine001_s5_a32_native" / ("a32-" + uuid.uuid4().hex)
+            key = experiment.lower()
+            out = self.output_dir / f"engine001_s5_{key}_native" / (key + "-" + uuid.uuid4().hex)
             out.mkdir(parents=True, exist_ok=False)
-            (out / "a31-native-reference.png").write_bytes(reference)
-            (out / "a27-native-control.png").write_bytes(control_reference)
-            self._a28_pending = (paths, out, profile, control)
+            (out / reference_name).write_bytes(reference)
+            (out / control_name).write_bytes(control_reference)
+            self._a28_pending = (paths, out, profile, control, experiment)
             self._firefox_execute_series = False
             self.start_firefox_monitor()
         except Exception as exc:
             self._finish_a28_startup(error_summary(exc))
-            messagebox.showerror("A32 BLOCKED", error_summary(exc), parent=self.root)
+            messagebox.showerror(f"{experiment} BLOCKED", error_summary(exc), parent=self.root)
 
     def _finish_a28_startup(self, reason: str) -> None:
         pending = getattr(self, "_a28_pending", None)
@@ -470,8 +486,13 @@ class Fill001Tab:
         if pending is None:
             return
         from engine001_a28_live import utc
-        from engine001_a32_live import report_identity
-        paths, out, _, _ = pending
+        paths, out, _, _, experiment = pending
+        if experiment == "A34":
+            from engine001_a34_live import report_identity
+        elif experiment == "A32":
+            from engine001_a32_live import report_identity
+        else:
+            raise ValueError("Unknown frozen live experiment")
         report = out / "report.json"
         if not report.exists():
             with report.open("x", encoding="utf-8") as f:
@@ -673,7 +694,7 @@ class Fill001Tab:
                     "Начинается пассивная ROI-проверка без кликов.",
                 ))
                 if getattr(self, "_a28_pending", None):
-                    paths, out, profile, control = self._a28_pending
+                    paths, out, profile, control, experiment = self._a28_pending
                     started = threading.Event()
                     outcome = {}
                     self._v5_stage6_completed.clear()
@@ -682,7 +703,7 @@ class Fill001Tab:
                             if not (out / "report.json").exists():
                                 self._finish_a28_startup(result.get("reason", "Stage6 ended without report"))
                             self._firefox_messages.put((
-                                "A32", f"{result['status']}; CHALK={result.get('exact_CHALK')}; "
+                                experiment, f"{result['status']}; CHALK={result.get('exact_CHALK')}; "
                                 f"{result.get('reason','')}; {out}. Stop — закрыть Firefox."
                             ))
                             self.root.deiconify()
@@ -691,14 +712,14 @@ class Fill001Tab:
                     def start_a28_on_ui_thread():
                         try:
                             if self._firefox_stop.is_set():
-                                raise RuntimeError("A32 stopped before Stage6 handoff")
+                                raise RuntimeError(f"{experiment} stopped before Stage6 handoff")
                             outcome["accepted"] = bool(self.on_a28_run(
                                 paths=paths, profile=profile, raw_brush_control=control,
                                 driver=driver, bridge_root=bridge_root,
                                 session_id=ready["session_id"], output_dir=out,
                                 stop_event=self._firefox_stop,
-                                log=lambda msg: self._firefox_messages.put(("A32", msg)),
-                                finished_callback=finished,
+                                log=lambda msg: self._firefox_messages.put((experiment, msg)),
+                                finished_callback=finished, experiment=experiment,
                             ))
                         except Exception as exc:
                             from engine001_a28_live import error_summary
@@ -714,9 +735,9 @@ class Fill001Tab:
                         # already entering Stage6, wait for its stop/release.
                         started.wait()
                         self._v5_stage6_completed.wait()
-                        raise RuntimeError("BLOCKED: Stage6 A32 handoff timed out.")
+                        raise RuntimeError(f"BLOCKED: Stage6 {experiment} handoff timed out.")
                     if not outcome.get("accepted"):
-                        raise RuntimeError(outcome.get("error", "Stage6 refused A32"))
+                        raise RuntimeError(outcome.get("error", f"Stage6 refused {experiment}"))
                     self._firefox_stop.wait()
                     # Shared owner must finish release/report before the driver closes.
                     self._v5_stage6_completed.wait()
@@ -823,7 +844,7 @@ class Fill001Tab:
             if driver is not None:
                 self._firefox_stop.wait()
         finally:
-            self._finish_a28_startup("Shared Firefox session stopped before A32 replay")
+            self._finish_a28_startup("Shared Firefox session stopped before frozen replay")
             # A failed/closed opt-in must not leak a live series request into
             # the next ordinary Firefox/V5 launch.
             self._firefox_execute_series = False
