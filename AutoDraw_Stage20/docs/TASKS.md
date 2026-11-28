@@ -1,6 +1,7 @@
-**ENGINE-001 S5 FIRST NEXT A34:** [A34 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a34--a336-rdp-2-full-live-replay-with-p1-2026-11-29).
-- [x] Pin A33.6 RDP 2 plan, integrate separate Tab 8 entry and shared Stage6 routing; local syntax and archive loader checks PASS.
-- [ ] Operator A34 live replay and collect complete run directory (report/Monitor/Bridge logs and before/after/failure PNG); valid run-bound CHALK delta only. E4/E5 NOT_RUN.
+**ENGINE-001 S5 A34:** [A34 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a34--a336-rdp-2-full-live-replay-with-p1-2026-11-29).
+- [x] Pin A33.6 RDP 2, integrate separate Tab 8 entry and shared Stage6 routing; local syntax and archive loader checks PASS.
+- [x] Operator A34 diagnostic replay and audit supplied report/343 stroke records/18 Bridge events/4 PNG hashes: 327 verified, 16 rejected, quota limited before fill, observed_CHALK 5702, exact_CHALK null.
+- [ ] Full replay/game visual acceptance not achieved. Investigate zero-slot rejected strokes and reduce actual contour traversal/native point cost; next experiment requires user authorization. Separate Monitor raw session log missing; E5 NOT_RUN.
 
 **ENGINE-001 S5 A33:** [A33 results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a33--fixed-count-vertex-simplification-2026-11-29).
 - [x] Preregister fixed-count simplification, implement six arms, local E2 and native E3 2/2 PASS, archive audit PASS.
