@@ -1,3 +1,7 @@
+**ENGINE-001 S5 A39:** [A39 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a39--incremental-residual-fill-on-frozen-a38-2026-11-30).
+- [x] Preregister and implement independent prune/local residual-only fill arms; frozen A38/A27 intake and local synthetic contracts PASS.
+- [ ] Native Egret CI, archive/quality audit and user visual review; compare lengths/strokes/vertices and exact frozen contour, preserve failed attempts. Exact CHALK/E4/E5 NOT_RUN.
+
 **ENGINE-001 S5 A38:** [A38 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a38--a37-combined-endpoint-full-live-replay-with-p1-2026-11-29).
 - [x] Pin original A37 combined-endpoint and integrate separate Tab8 A38 entry with shared Stage6; local syntax and archive loader PASS.
 - [ ] Operator game replay, audit report/strokes/Bridge/Monitor/PNG and compare contour completion and quota with A34/A36 when evidence available. E4/E5/exact CHALK NOT_RUN.
