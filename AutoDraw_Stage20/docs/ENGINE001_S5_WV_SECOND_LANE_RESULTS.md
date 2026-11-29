@@ -4,6 +4,24 @@
 
 **E0 extension (model-informed, before additional arms execute):** initial geometry-only pass endpoint R12 362/19872.096, strict prune with fill 414/19473.261, parallel W2/W3 419/no replacements, combined interior 399/19679.182. No native results yet. Add two distinct arms without changing earlier gates: (1) prune-fill then endpoint R12 with maximum total length equal to original RDP3 (not adaptive); (2) widening a W1 path to W2/W3 only when it permits deleting at least one other complete same-color stroke previously not entirely supported, retaining entire old proxy coverage, and <=20% of widened proxy footprint outside pre-widen same-color contour support; greedily choose between widths by logical length removed. Report any width/leakage change and render all arms. No relaxed pixel gate.
 
+**E2/E3 results:** prereg 7637b7d6 / 3bd8184b, code a938eb6db9b3359a0fb59abca9262535d9ee8712, [CI46208016759](https://github.com/Kiddos19882/AutoDraw/actions/runs/46208016759) 2/2 SUCCESS; [ZIP15288712149](https://github.com/Kiddos19882/AutoDraw/actions/runs/46208016759/artifacts/15288712149), SHA256 8bc248bd11f8333dbf520e1be8d4f0b8cf69d9d8c3d0c76ab4307a8818136165, 83 CRC, 40 member SHA, 10/10 exact unchanged fill tails and 2/2 pixel-exact RDP3 controls independently verified. Local model and Windows counts/lengths agree to reported precision; local networkx import stub was unused by selected model helpers; actual CI graph contracts PASS using dependency. Native results:
+
+| Arm | Contour strokes | Vertices | Logical length | Full target gaps | Full RGB MAE | Contour alpha24 lost/gained | Full alpha24 lost/gained |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RDP3 | 419 | 6088 | 19679.45 | 2741 | 8.3669 | 0/0 | 0/0 |
+| endpoint-r8 | 405 | 6088 | 19714.98 | 2739 | 8.3821 | 0/3 | 0/0 |
+| endpoint-r12 | 362 | 6088 | 19872.10 | 2696 | 8.4596 | 3/103 | 2/31 |
+| interior-r6 | 406 | 6318 | 20662.75 | 2736 | 8.3667 | 5/22 | 1/4 |
+| interior-r12 | 396 | 6324 | 20663.31 | 2718 | 8.3659 | 5/71 | 0/16 |
+| prune-contour | 419 | 6049 | 19654.90 | 2746 | 8.3678 | 3/1 | 3/0 |
+| prune-fill | 414 | 5982 | 19473.26 | 2764 | 8.3753 | 704/1 | 18/0 |
+| parallel-w23 | 419 | 6088 | 19679.45 | 2741 | 8.3669 | 0/0 | 0/0 |
+| combined | 399 | 6032 | 19679.18 | 2749 | 8.3728 | 706/27 | 18/12 |
+| combined-endpoint | 360 | 5982 | 19652.97 | 2706 | 8.4662 | 689/70 | 10/31 |
+| widen-cover | 419 | 6088 | 19679.45 | 2741 | 8.3669 | 0/0 | 0/0 |
+
+Combined-endpoint cuts 59 strokes (-14.08%) and 26.48 logical units (-0.135%), 2466 total strokes; best count with non-increased length. Endpoint-r12 adds visible links; in overview both remain close to RDP3, some locally changed contours, not accepted by user. Prune-fill removes five strokes and trims ends: contour lost alpha704 vs full18, showing later fill masks much but not all loss. Both W2/W3 arms unchanged: strict proxy gates found no qualifying whole-path candidate, not evidence thicker brush cannot work on subsegments. Only those two unchanged/no-op arms pixel-identical; remaining eight strict pixel equality FAIL. 200–300 aspirational target not reached; decreasing count alone not proof of CHALK savings. A36 live test remains pending, no game executor or production changes, E4/E5/exact CHALK NOT_RUN. General [CI46208016740](https://github.com/Kiddos19882/AutoDraw/actions/runs/46208016740) 4/5 required jobs PASS; unchanged A28 isolated contract step FAIL, not repaired outside scope. Next obtain operator visual review of archived full and contour PNGs, then choose approved candidate or new contour regeneration.
+
 ## ENGINE-001 S5 A36 — A35 RDP 3 full live replay with P1 (2026-11-29)
 
 **E0 / operator selection:** User requests RDP 3 in game; selection authorizes an isolated replay, not visual acceptance or production promotion. Freeze [A35 ZIP15287955053](https://github.com/Kiddos19882/AutoDraw/actions/runs/46205403930/artifacts/15287955053), CI46205403930 SHA 8fc8112b135dc9f19302c260ec6ea67d74bab3be, archive SHA256 0dc5a601a1cb96aabb103ec7fd0d8bdce7848d9da1e2e0ddf11a9cf630e3e267. RDP3 419 W1 contour/6088 vertices + 2106 exact fill/5712 = 2525 strokes/11800 vertices, eight colors. Contour vertices -46.79%, logical length 19679.451 vs 23578.397 for A34 (-16.54%); native target gap pixels 2741 vs 1313 and strict pixel equality FAIL. Hypothesis: shorter contour and fewer turns allow more accepted contour strokes before quota, not guaranteed. Reuse shared Stage6 owner, Tab2 confirmed slider, Tab3 palette, Firefox/Monitor/Bridge. P1 step4 desktop px/delay5ms; before/down/up/end 20/40/20/50ms, countdown1s/extension0, smooth=false, reserve300, no Clear, unchanged gates. Compare attempt/verified counts, rejection reasons, accepted contour length, pointCount delta, remaining quota, PNGs and fill reached against A34 diagnostic evidence; only run-bound valid counter delta qualifies as exact CHALK. Keep A32/A34 available, no production defaults changed.

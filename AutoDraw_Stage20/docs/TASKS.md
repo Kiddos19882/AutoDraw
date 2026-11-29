@@ -1,3 +1,7 @@
+**ENGINE-001 S5 A37:** [A37 results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a37--contour-only-count-and-traversal-reduction-2026-11-29).
+- [x] Preregister and test ten contour-only reduction methods in native Egret; 2/2 CI SUCCESS, exact fill tails and controls verified.
+- [ ] Visual review combined-endpoint 360 strokes vs 419; goal 200–300 not achieved. No automatic promotion; E4/E5/exact CHALK NOT_RUN. A36 unchanged.
+
 **ENGINE-001 S5 A36:** [A36 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a36--a35-rdp-3-full-live-replay-with-p1-2026-11-29).
 - [x] User selects RDP3 for live trial only; pin A35 ZIP and integrate separate Tab8 A36 using shared Stage6; local syntax and archive loader checks PASS.
 - [ ] Operator replay and audit report/strokes/Bridge/Monitor/PNG; compare A34 quota-limited run, accepted contour and fill reached. E4/E5/exact CHALK NOT_RUN.
