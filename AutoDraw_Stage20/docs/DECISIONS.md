@@ -1,3 +1,7 @@
+## DEC-072. S5 A37 combined-endpoint selected for A38 live experiment (2026-11-29)
+
+User: «пробуем вариант с 360 штрихами, подговь для запуска в игре». Authorizes A38 isolated replay from [A37 artifact15288712149](https://github.com/Kiddos19882/AutoDraw/actions/runs/46208016759/artifacts/15288712149), 360 W1 contour and exact 2106 fill, same P1 and calibration/safety; retain A32/A34/A36. Not a general visual acceptance, game success, CHALK saving or production promotion. [A38 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a38--a37-combined-endpoint-full-live-replay-with-p1-2026-11-29).
+
 ## DEC-071. S5 A35 RDP 3 selected for A36 live experiment (2026-11-29)
 
 User: «да давай rdp 3, подготовь запуск в игре». Authorizes A36 experimental replay of frozen A35 RDP3 plan only, [artifact15287955053](https://github.com/Kiddos19882/AutoDraw/actions/runs/46205403930/artifacts/15287955053). Preserve all 2525 strokes, exact fill and shared P1 safety; keep A32/A34. Visual acceptance, live success, exact CHALK and production promotion not established. [A36 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a36--a35-rdp-3-full-live-replay-with-p1-2026-11-29).

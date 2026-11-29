@@ -1,3 +1,7 @@
+**ENGINE-001 S5 A38:** [A38 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a38--a37-combined-endpoint-full-live-replay-with-p1-2026-11-29).
+- [x] Pin original A37 combined-endpoint and integrate separate Tab8 A38 entry with shared Stage6; local syntax and archive loader PASS.
+- [ ] Operator game replay, audit report/strokes/Bridge/Monitor/PNG and compare contour completion and quota with A34/A36 when evidence available. E4/E5/exact CHALK NOT_RUN.
+
 **ENGINE-001 S5 A37:** [A37 results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a37--contour-only-count-and-traversal-reduction-2026-11-29).
 - [x] Preregister and test ten contour-only reduction methods in native Egret; 2/2 CI SUCCESS, exact fill tails and controls verified.
 - [ ] Visual review combined-endpoint 360 strokes vs 419; goal 200–300 not achieved. No automatic promotion; E4/E5/exact CHALK NOT_RUN. A36 unchanged.
