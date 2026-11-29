@@ -1,6 +1,10 @@
+**ENGINE-001 S5 A36:** [A36 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a36--a35-rdp-3-full-live-replay-with-p1-2026-11-29).
+- [x] User selects RDP3 for live trial only; pin A35 ZIP and integrate separate Tab8 A36 using shared Stage6; local syntax and archive loader checks PASS.
+- [ ] Operator replay and audit report/strokes/Bridge/Monitor/PNG; compare A34 quota-limited run, accepted contour and fill reached. E4/E5/exact CHALK NOT_RUN.
+
 **ENGINE-001 S5 A35:** [A35 results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a35--stronger-fixed-count-contour-simplification-2026-11-29).
 - [x] Preregister and implement six stronger contour-only RDP arms preserving 419 contour strokes and exact fill; local E2 and native E3 2/2 PASS; archive audit PASS.
-- [ ] User visual review of full/contour PNGs, including RDP2.5/3; strict pixel equality FAIL, local/native minor discrepancy at 2.25/2.5. Select a frozen candidate only with explicit acceptance for the next live experiment. E4/E5/exact CHALK NOT_RUN.
+- [ ] User visual review of full/contour PNGs, including RDP2.5/3; strict pixel equality FAIL, local/native minor discrepancy at 2.25/2.5. RDP3 selected explicitly for A36 live trial; visual acceptance remains pending. E4/E5/exact CHALK NOT_RUN.
 
 **ENGINE-001 S5 A34:** [A34 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a34--a336-rdp-2-full-live-replay-with-p1-2026-11-29).
 - [x] Pin A33.6 RDP 2, integrate separate Tab 8 entry and shared Stage6 routing; local syntax and archive loader checks PASS.

@@ -1,3 +1,7 @@
+## DEC-071. S5 A35 RDP 3 selected for A36 live experiment (2026-11-29)
+
+User: «да давай rdp 3, подготовь запуск в игре». Authorizes A36 experimental replay of frozen A35 RDP3 plan only, [artifact15287955053](https://github.com/Kiddos19882/AutoDraw/actions/runs/46205403930/artifacts/15287955053). Preserve all 2525 strokes, exact fill and shared P1 safety; keep A32/A34. Visual acceptance, live success, exact CHALK and production promotion not established. [A36 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a36--a35-rdp-3-full-live-replay-with-p1-2026-11-29).
+
 ## DEC-070. S5 A33 RDP 2 selected for A34 live experiment (2026-11-29)
 
 User: «rdp 2 нужно испробовать в игре, подготовь для запуска». Authorizes A34 experimental replay of frozen A33.6 only, [A33 ZIP15284614343](https://github.com/Kiddos19882/AutoDraw/actions/runs/46200828037/artifacts/15284614343); 2525 strokes/17153 vertices, despite known simulator quality regression. Does not establish visual acceptance of A33.6, live success, production promotion or CHALK saving. Retain A32 comparison button and unchanged P1/Stage6 safety gates. [A34 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a34--a336-rdp-2-full-live-replay-with-p1-2026-11-29).
