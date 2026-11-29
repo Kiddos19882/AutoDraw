@@ -1,3 +1,7 @@
+**ENGINE-001 S5 A35:** [A35 results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a35--stronger-fixed-count-contour-simplification-2026-11-29).
+- [x] Preregister and implement six stronger contour-only RDP arms preserving 419 contour strokes and exact fill; local E2 and native E3 2/2 PASS; archive audit PASS.
+- [ ] User visual review of full/contour PNGs, including RDP2.5/3; strict pixel equality FAIL, local/native minor discrepancy at 2.25/2.5. Select a frozen candidate only with explicit acceptance for the next live experiment. E4/E5/exact CHALK NOT_RUN.
+
 **ENGINE-001 S5 A34:** [A34 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a34--a336-rdp-2-full-live-replay-with-p1-2026-11-29).
 - [x] Pin A33.6 RDP 2, integrate separate Tab 8 entry and shared Stage6 routing; local syntax and archive loader checks PASS.
 - [x] Operator A34 diagnostic replay and audit supplied report/343 stroke records/18 Bridge events/4 PNG hashes: 327 verified, 16 rejected, quota limited before fill, observed_CHALK 5702, exact_CHALK null.
