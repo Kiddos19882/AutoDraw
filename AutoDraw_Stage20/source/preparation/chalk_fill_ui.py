@@ -195,6 +195,10 @@ class Fill001Tab:
             bridge_controls, text="A34: A33.6 RDP 2 px — Stage6 мышь + Monitor + Bridge",
             command=lambda: self.start_a28_live("A34"),
         ).pack(anchor="w", pady=(5, 0))
+        ttk.Button(
+            bridge_controls, text="A36: A35 RDP 3 px — Stage6 мышь + Monitor + Bridge",
+            command=lambda: self.start_a28_live("A36"),
+        ).pack(anchor="w", pady=(5, 0))
         ttk.Checkbutton(
             bridge_controls,
             text="После ROI выполнить один V5 через Stage6 (только при pointCount=1 и проверенной кисти)",
@@ -426,7 +430,7 @@ class Fill001Tab:
             pass
 
     def start_a28_live(self, experiment: str = "A32") -> None:
-        """Opt-in frozen A32/A34 replay on the same Firefox and Stage6 owner."""
+        """Opt-in frozen A32/A34/A36 replay on the same Firefox and Stage6 owner."""
         if self._firefox_thread is not None and self._firefox_thread.is_alive():
             self.bridge_status_var.set("BLOCKED: Firefox уже занят.")
             return
@@ -442,6 +446,11 @@ class Fill001Tab:
             archive_name = "S5-A33-fixed-count-vertices"
             label = "A34 — A33.6 RDP 2 px (эксперимент)"
             reference_name, control_name = "a33-rdp2-native-reference.png", "a31-native-control.png"
+        elif experiment == "A36":
+            from engine001_a36_live import load_plan
+            archive_name = "S5-A35-stronger-contour-vertices"
+            label = "A36 — A35 RDP 3 px (эксперимент)"
+            reference_name, control_name = "a35-rdp3-native-reference.png", "rdp2-native-control.png"
         else:
             raise ValueError("Unknown frozen live experiment")
         selected = filedialog.askopenfilename(
@@ -487,7 +496,9 @@ class Fill001Tab:
             return
         from engine001_a28_live import utc
         paths, out, _, _, experiment = pending
-        if experiment == "A34":
+        if experiment == "A36":
+            from engine001_a36_live import report_identity
+        elif experiment == "A34":
             from engine001_a34_live import report_identity
         elif experiment == "A32":
             from engine001_a32_live import report_identity
