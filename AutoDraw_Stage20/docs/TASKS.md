@@ -1,6 +1,7 @@
 **ENGINE-001 S5 A40:** [A40 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a40--cross-width-native-repair-of-a39-2026-11-30).
 - [x] Pin A39 failed input plans and audit, implement cross-width native deficit repair; local contracts/intake PASS.
-- [ ] Native CI and independent archive/phase/final gate audit; compare length/count/vertices; user visual review if positive; exact CHALK/E4/E5 NOT_RUN.
+- [x] Native CI and independent archive/phase/final gate audit; four arms PASS, local-w01-try1 best length (-33.32% fill / -20.00% full), no reset.
+- [ ] Operator visual review/selection of candidate; separate game replay only after authorization. Exact CHALK/E4/E5 NOT_RUN.
 
 **ENGINE-001 S5 A39:** [A39 protocol/results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a39--incremental-residual-fill-on-frozen-a38-2026-11-30).
 - [x] Preregister/implement two arms; local contracts and native CI 2/2 SUCCESS, archive/contour/final decoded RGBA equality audited.

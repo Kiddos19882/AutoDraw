@@ -6,6 +6,20 @@
 
 Local synthetic contracts, archive intake and initial repair-selection checks PASS on all four inputs; candidate native success unknown.
 
+**A40 E3 result (2026-11-30):** [CI46454647637](https://github.com/Kiddos19882/AutoDraw/actions/runs/46454647637) contracts + native 2/2 SUCCESS at ef4b6e232358dccd6cd9aa4a231fb14b21a322fa, [ZIP15394894476](https://github.com/Kiddos19882/AutoDraw/actions/runs/46454647637/artifacts/15394894476) SHA256 c05e333338ed3e4d683ed46488c3f31ab0bdc7c590ece6c3272a249bf635ac9b. Independent ZIP 198 CRC, 102 plan/PNG hash checks, 40 recomputed native quality gates, exact A37 baseline contour/full & A39 input/prefix plan/RGBA replay identities verified. All four arms retain the exact 360 W1 contour/5982 vertices, exact W10, original width/color/order and >5 source px; all retained changed fill paths map to accepted A39 probes. No original_full fallback. All four pass every preregistered gate (zero lost baseline-correct pixels, zero new alpha>24 on white/outside crop, MAE increase <=0.1).
+
+| Arm | Full strokes / vertices | Fill strokes / vertices | Fill logical length | Fill reduction | Full logical length | Restored source groups |
+|---|---:|---:|---:|---:|---:|---:|
+| A38 | 2466 / 11694 | 2106 / 5712 | 29515.101 | 0% | 49168.073 | — |
+| prune-w01-try1 | 2302 / 11312 | 1942 / 5330 | 26955.163 | 8.67% | 46608.134 | 40 |
+| local-w01-try0 | 2444 / 11360 | 2084 / 5378 | 20059.695 | 32.04% | 39712.666 | 214 |
+| local-w01-try1 | 2456 / 11369 | 2096 / 5387 | 19680.712 | 33.32% | 39333.684 | 123 |
+| local-w01-fallback-width | 2552 / 11645 | 2192 / 5663 | 21633.612 | 26.70% | 41286.583 | 10 |
+
+Recommended shortest-length candidate **local-w01-try1** (Local 2), 20.00% total logical traversal reduction, full plan member `local-w01-try1-full-plan.json.gz`, SHA256 15148e7ae57806611337f02ba5e872e5fb7f66eda1a915716bfb63515aae06ef; native PNG member `local-w01-try1-full.png`, SHA256 e4b4ef0fb5bf37ff839d3c54be5c5c225198ce9242960f52b5609d9bd5e5d48c. Native phase W9 -53.0%, W8 -76.9%, W2 -59.1%, W1 -30.2% fill length, W10 and W7–W3 unchanged. W2 strokes 688→755 despite length reduction; no CHALK estimate. Native final foreground correct 198086→198156 (+70), baseline-correct loss=0; white alpha24 spill 1649→1649. Diagnostic fg_gap_union 2706→2732 (+26), RGB MAE 8.46625→8.48820 (+0.02196), within preregistered strict gate, not pixel-identical. Visual comparison appears similar; operator visual review PENDING, no production or live replay promotion. Other metrics, rejected attempts and partial restorations remain in ZIP. Exact CHALK/E4/E5 NOT_RUN.
+
+General [validation 46454647555](https://github.com/Kiddos19882/AutoDraw/actions/runs/46454647555) FAIL at the existing A28/A28.5 live replay contract, Executor / Egret browser reference / Monitor-Bridge / preparation SUCCESS; [Markdown 46454647403](https://github.com/Kiddos19882/AutoDraw/actions/runs/46454647403) SUCCESS. Next step user visual review/selection; only then authorized separate experimental game replay.
+
 ## ENGINE-001 S5 A39 — incremental residual fill on frozen A38 (2026-11-30)
 
 **E0 protocol, user-authorized experimental development/test:** fixed Illustration RTV04/A27 target and A37 combined-endpoint (A38) prefix of 360 W1 strokes/5982 vertices. Control [A37 artifact 15288712149](https://github.com/Kiddos19882/AutoDraw/actions/runs/46208016759/artifacts/15288712149) SHA a938eb6db9b3359a0fb59abca9262535d9ee8712; exact 2106 fill strokes/5712 vertices, 2466 total. A27 target and fill identity checked against [CI45704720111](https://github.com/Kiddos19882/AutoDraw/actions/runs/45704720111). No production or executor changes; A38 remains available.
