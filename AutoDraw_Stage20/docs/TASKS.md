@@ -1,6 +1,7 @@
 **ENGINE-001 S5 Independent Strong:** [protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-independent-strong--frozen-live-replay-2026-12-01).
 - [x] Freeze original native Strong and prepare separate Tab8/Stage6 entry, exact archive/plan checks, 5990 cutoff and per-stroke diagnostic telemetry; local intake/negative and quota contracts PASS.
-- [ ] Confirm CI UI/Stage6 and replay contracts, then operator game run and review report/strokes/Bridge/captures. E4/exact CHALK NOT_RUN, topology not validated.
+- [x] Verify Strong UI/Stage6 and new quota contracts PASS at `3e9e9647`; overall CI FAIL on pre-existing A28 contract (see protocol), Markdown/FILL001 safety PASS.
+- [ ] Operator game run and review report/strokes/Bridge/captures. E4/exact CHALK NOT_RUN, topology not validated.
 
 **ENGINE-001 S5 A42:** [A42 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a42--open-topology-replay-of-a40-local-2-2026-11-30).
 - [x] Preregister closed-pocket definition, freeze A40 Local 2 and implement deferral/split-gate experimental planner.
