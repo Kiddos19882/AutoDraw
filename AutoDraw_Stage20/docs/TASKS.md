@@ -1,6 +1,7 @@
 **ENGINE-001 S5 A41:** [A41 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a41--a40-local-2-live-replay-with-5990-cutoff-2026-11-30).
 - [x] Pin A40 Local 2 archive, separate Tab8 and Stage6 replay; A41-only 10-point reserve/5990 inclusive cutoff; local actual loader/negative and mocked contracts PASS.
-- [ ] CI audit and operator game replay with report/strokes/Bridge/PNG; measure run-bound CHALK and acceptance. E4/E5 NOT_RUN.
+- [x] Audit A41-specific CI tests (PASS), legacy A28 failure retained; FILL001/Markdown/Executor/Monitor-Bridge SUCCESS.
+- [ ] Operator game replay with report/strokes/Bridge/PNG; measure run-bound CHALK and acceptance. E4/E5 NOT_RUN.
 
 **ENGINE-001 S5 A40:** [A40 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a40--cross-width-native-repair-of-a39-2026-11-30).
 - [x] Pin A39 failed input plans and audit, implement cross-width native deficit repair; local contracts/intake PASS.
