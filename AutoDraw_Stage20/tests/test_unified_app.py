@@ -239,6 +239,44 @@ class UnifiedAppCoreTests(unittest.TestCase):
         self.assertIsNone(report["exact_CHALK"])
         self.assertIsNone(tab._a28_pending)
 
+    def test_strong_ui_uses_original_archive_and_separate_startup_report(self):
+        from chalk_fill_ui import Fill001Tab
+        from engine001_strong_live import report_identity
+        tab = object.__new__(Fill001Tab)
+        tab._firefox_thread = None
+        tab.root = Mock()
+        tab.output_dir = Path(self._data_tempdir.name)
+        tab.get_a28_palette_profile = Mock(return_value=(Path("saved.json"), {"colors": [1]}))
+        tab.brush_tab = Mock()
+        tab.on_a28_run = Mock()
+        tab.start_firefox_monitor = Mock()
+        paths = [{"points": [{"x": 1, "y": 1}, {"x": 2, "y": 2}]}]
+        with patch("chalk_fill_ui.filedialog.askopenfilename", return_value="strong.zip") as dialog, \
+             patch("engine001_strong_live.load_plan", return_value=(paths, b"strong", b"a27")) as load, \
+             patch("engine001_a285_native.palette_targets") as gate, \
+             patch("chalk_fill_ui.messagebox.askyesno", return_value=True) as confirm, \
+             patch("chalk_fill_ui.messagebox.showerror") as error:
+            tab.start_a28_live("STRONG")
+        self.assertIn("STRONG", dialog.call_args.kwargs["title"])
+        load.assert_called_once_with("strong.zip")
+        gate.assert_called_once_with(paths, {"colors": [1]})
+        error.assert_not_called()
+        self.assertIn("5990/6000", confirm.call_args.args[1])
+        self.assertIn("резерв 10 CHALK", confirm.call_args.args[1])
+        tab.start_firefox_monitor.assert_called_once_with()
+        pending_paths, out, _, _, experiment = tab._a28_pending
+        self.assertIs(pending_paths, paths)
+        self.assertEqual(experiment, "STRONG")
+        self.assertEqual(out.parent.name, "engine001_s5_strong_native")
+        self.assertEqual((out / "strong-native-reference.png").read_bytes(), b"strong")
+        self.assertEqual((out / "a27-native-control.png").read_bytes(), b"a27")
+        tab._finish_a28_startup("test")
+        report = json.loads((out / "report.json").read_text("utf-8"))
+        self.assertEqual({k: report[k] for k in report_identity()}, report_identity())
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertIsNone(report["exact_CHALK"])
+        self.assertIsNone(tab._a28_pending)
+
     def test_a28_reuses_tab2_normalized_slider_and_shared_owner(self):
         executor=object.__new__(integrated_app.Stage6App)
         executor.running=False
@@ -333,6 +371,20 @@ class UnifiedAppCoreTests(unittest.TestCase):
                 from engine001_a41_live import report_identity as a41_identity, validate_paths as a41_validate
                 self.assertEqual(replay.call_args.kwargs["plan_identity"],a41_identity())
                 self.assertIs(replay.call_args.kwargs["plan_validator"],a41_validate)
+                self.assertEqual(replay.call_args.kwargs["brush_control"],track)
+                replay.return_value.run.assert_called_once_with([])
+                replay.reset_mock()
+                self.assertTrue(executor.start_a28_single_run(
+                    paths=[],profile={},raw_brush_control=control,driver=None,
+                    bridge_root=Path("unused"),session_id="test",output_dir=Path("unused"),
+                    stop_event=stop,log=lambda _:None,experiment="STRONG",
+                ))
+                self.assertIs(owner.call_args.kwargs["stop_event"],stop)
+                self.assertEqual(owner.call_args.kwargs["label"], "STRONG Stage6")
+                owner.call_args.args[0]()
+                from engine001_strong_live import report_identity as strong_identity, validate_paths as strong_validate
+                self.assertEqual(replay.call_args.kwargs["plan_identity"],strong_identity())
+                self.assertIs(replay.call_args.kwargs["plan_validator"],strong_validate)
                 self.assertEqual(replay.call_args.kwargs["brush_control"],track)
                 replay.return_value.run.assert_called_once_with([])
         executor.running=True

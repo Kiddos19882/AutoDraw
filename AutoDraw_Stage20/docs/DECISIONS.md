@@ -1,3 +1,7 @@
+## DEC-073. Independent Strong selected for live replay (2026-12-01)
+
+User requests «подготовь стронг для запуска в игре, исходный стронг». Authorizes only the exact original Strong from [native CI46520009203 / artifact15426627568](https://github.com/Kiddos19882/AutoDraw/actions/runs/46520009203/artifacts/15426627568), 1682 strokes/29111 vertices, unchanged geometry/order/width/color. Use a separate Tab8 entry and A41-comparable 5990 inclusive pre-stroke cutoff with shared P1 safety and telemetry; no production promotion, visual equivalence, game success or exact CHALK claims. [Protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-independent-strong--frozen-live-replay-2026-12-01).
+
 ## DEC-072. S5 A37 combined-endpoint selected for A38 live experiment (2026-11-29)
 
 User: «пробуем вариант с 360 штрихами, подговь для запуска в игре». Authorizes A38 isolated replay from [A37 artifact15288712149](https://github.com/Kiddos19882/AutoDraw/actions/runs/46208016759/artifacts/15288712149), 360 W1 contour and exact 2106 fill, same P1 and calibration/safety; retain A32/A34/A36. Not a general visual acceptance, game success, CHALK saving or production promotion. [A38 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a38--a37-combined-endpoint-full-live-replay-with-p1-2026-11-29).

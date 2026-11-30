@@ -146,10 +146,15 @@ class QuotaLimited(Blocked):
 
 def replay_quota_policy(identity, default_reserve):
     from engine001_a41_live import SCHEMA as A41_SCHEMA
-    if identity.get("schema") != A41_SCHEMA:
+    from engine001_strong_live import SCHEMA as STRONG_SCHEMA
+    if identity.get("schema") == A41_SCHEMA:
+        from engine001_a41_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
+        require(identity == report_identity(), "A41 quota override requires exact frozen identity")
+    elif identity.get("schema") == STRONG_SCHEMA:
+        from engine001_strong_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
+        require(identity == report_identity(), "Strong quota override requires exact frozen identity")
+    else:
         return default_reserve, None
-    from engine001_a41_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
-    require(identity == report_identity(), "A41 quota override requires exact frozen identity")
     return QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT
 
 
@@ -158,7 +163,7 @@ def replay_quota_reached(snapshot, reserve, stop_point_count=None):
     if stop_point_count is None:
         return snapshot["remainingPoints"] < reserve
     require(snapshot["maxPoints"] == stop_point_count + reserve,
-            "A41 requires the 6000-point game quota")
+            "Frozen experimental cutoff requires the 6000-point game quota")
     return count >= stop_point_count
 
 
@@ -211,6 +216,9 @@ class NativeLiveReplay(LiveReplay):
             report.update(quota_stop_point_count=stop_point_count,
                           quota_stop_policy="BEFORE_STROKE_INCLUSIVE")
         before = last = selected = None
+        from engine001_strong_live import SCHEMA as STRONG_SCHEMA
+        is_strong = self.plan_identity.get("schema") == STRONG_SCHEMA
+        stroke_started = None
         verified = 0
         attempted = 0
         observed = 0
@@ -225,7 +233,7 @@ class NativeLiveReplay(LiveReplay):
             if stop_point_count is not None:
                 # Validate the 6000-point quota before any physical input.
                 require(not replay_quota_reached(before["snapshot"], reserve, stop_point_count),
-                        "A41 quota cutoff already reached at preflight")
+                        "Experimental quota cutoff already reached at preflight")
             report.update(pre=before, passive_witnesses=witnesses,
                           bridge_passive_preflight=self.bridge_witness, board_bounds_css=self.bounds,
                           live_initial_radius=before["width"])
@@ -285,7 +293,7 @@ class NativeLiveReplay(LiveReplay):
                 return hooks.preflight(worker)
 
             def before_stroke(worker,index,stroke):
-                nonlocal selected,quota_limited
+                nonlocal selected,quota_limited,stroke_started
                 self.verify_bridge(force=True)
                 state = self.check(self.read())
                 require(state["slot"]==last["slot"] and exact(state["snapshot"])==exact(last["snapshot"])
@@ -303,6 +311,8 @@ class NativeLiveReplay(LiveReplay):
                         and state["smooth"] is False, "Native UI tool selection mismatch")
                 selected=p
                 self.verify_bridge(force=True)
+                if is_strong:
+                    stroke_started = time.monotonic()
                 return detail
 
             with (self.out/"strokes.jsonl").open("x",encoding="utf-8") as f:
@@ -316,6 +326,10 @@ class NativeLiveReplay(LiveReplay):
                     row=observe_native_stroke(
                         p,last,post,lambda slot:self.read("stroke",{"index":slot}))
                     row["attempt_index"]=index
+                    if is_strong:
+                        row.update(planned_vertices=len(p["points"]), planned_width=p["width"],
+                                   planned_length_logical=math.fsum(math.hypot(b["x"]-a["x"],b["y"]-a["y"]) for a,b in zip(p["points"],p["points"][1:])),
+                                   stroke_observation_elapsed_s=time.monotonic()-stroke_started)
                     f.write(json.dumps(row,allow_nan=False)+"\n");f.flush()
                     attempted+=1
                     observed+=row["chalk"]
