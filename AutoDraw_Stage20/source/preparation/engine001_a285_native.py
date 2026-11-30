@@ -147,12 +147,16 @@ class QuotaLimited(Blocked):
 def replay_quota_policy(identity, default_reserve):
     from engine001_a41_live import SCHEMA as A41_SCHEMA
     from engine001_strong_live import SCHEMA as STRONG_SCHEMA
+    from engine001_strong14000_live import SCHEMA as STRONG14000_SCHEMA
     if identity.get("schema") == A41_SCHEMA:
         from engine001_a41_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
         require(identity == report_identity(), "A41 quota override requires exact frozen identity")
     elif identity.get("schema") == STRONG_SCHEMA:
         from engine001_strong_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
         require(identity == report_identity(), "Strong quota override requires exact frozen identity")
+    elif identity.get("schema") == STRONG14000_SCHEMA:
+        from engine001_strong14000_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
+        require(identity == report_identity(), "Strong-14000 quota override requires exact frozen identity")
     else:
         return default_reserve, None
     return QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT
@@ -217,7 +221,8 @@ class NativeLiveReplay(LiveReplay):
                           quota_stop_policy="BEFORE_STROKE_INCLUSIVE")
         before = last = selected = None
         from engine001_strong_live import SCHEMA as STRONG_SCHEMA
-        is_strong = self.plan_identity.get("schema") == STRONG_SCHEMA
+        from engine001_strong14000_live import SCHEMA as STRONG14000_SCHEMA
+        is_strong = self.plan_identity.get("schema") in (STRONG_SCHEMA, STRONG14000_SCHEMA)
         stroke_started = None
         verified = 0
         attempted = 0

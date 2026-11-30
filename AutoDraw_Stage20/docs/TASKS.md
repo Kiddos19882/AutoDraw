@@ -1,3 +1,7 @@
+**ENGINE-001 S5 Strong-14000:** [Strong-14000 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-strong-14000--isolated-live-replay-2026-12-01).
+- [x] Pin independent selected plan and implement distinct Tab8/Stage6 replay; original frozen baseline unchanged; local intake/negative and 18 contract checks PASS.
+- [ ] Confirm CI, then operator runtime on clean board, retrieve report/strokes/Monitor/Bridge/captures and compare with original measured prefix. E4/E5/exact CHALK NOT_RUN.
+
 **ENGINE-001 S5 Independent Strong:** [protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-independent-strong--frozen-live-replay-2026-12-01).
 - [x] Freeze original native Strong and prepare separate Tab8/Stage6 entry, exact archive/plan checks, 5990 cutoff and per-stroke diagnostic telemetry; local intake/negative and quota contracts PASS.
 - [x] Verify Strong UI/Stage6 and new quota contracts PASS at `3e9e9647`; overall CI FAIL on pre-existing A28 contract (see protocol), Markdown/FILL001 safety PASS.

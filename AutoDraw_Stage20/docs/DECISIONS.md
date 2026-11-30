@@ -1,3 +1,7 @@
+## DEC-074. Strong-14000 selected for isolated live replay (2026-12-01)
+
+User requests the exact independently reduced 14000-vertex candidate for game testing. Preserve original Strong and all other variants. Only the selected canonical hash is admissible for this diagnostic replay; 69 nonzero short polylines (below the historical >5 source px rule) are retained for this exact candidate, not a change to the original quality threshold, original loader, Stage6 no-collapse/ROI/foreground/stop safety, or production defaults. Model preview is not native evidence. [Strong-14000 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-strong-14000--isolated-live-replay-2026-12-01).
+
 ## DEC-073. Independent Strong selected for live replay (2026-12-01)
 
 User requests «подготовь стронг для запуска в игре, исходный стронг». Authorizes only the exact original Strong from [native CI46520009203 / artifact15426627568](https://github.com/Kiddos19882/AutoDraw/actions/runs/46520009203/artifacts/15426627568), 1682 strokes/29111 vertices, unchanged geometry/order/width/color. Use a separate Tab8 entry and A41-comparable 5990 inclusive pre-stroke cutoff with shared P1 safety and telemetry; no production promotion, visual equivalence, game success or exact CHALK claims. [Protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-independent-strong--frozen-live-replay-2026-12-01).

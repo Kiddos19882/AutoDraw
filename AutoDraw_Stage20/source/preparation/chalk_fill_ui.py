@@ -211,6 +211,10 @@ class Fill001Tab:
             bridge_controls, text="Strong: исходный / 1682 — Stage6 мышь + Monitor + Bridge (5990 CHALK)",
             command=lambda: self.start_a28_live("STRONG"),
         ).pack(anchor="w", pady=(5, 0))
+        ttk.Button(
+            bridge_controls, text="Strong-14000: 1682 штрихов / 14000 вершин — Stage6 + Monitor + Bridge (5990 CHALK)",
+            command=lambda: self.start_a28_live("STRONG14000"),
+        ).pack(anchor="w", pady=(5, 0))
         ttk.Checkbutton(
             bridge_controls,
             text="После ROI выполнить один V5 через Stage6 (только при pointCount=1 и проверенной кисти)",
@@ -473,6 +477,11 @@ class Fill001Tab:
             archive_name = "S5-A40-cross-width-repair"
             label = "A41 — A40 Local 2 (эксперимент)"
             reference_name, control_name = "a40-local2-native-reference.png", "a38-native-control.png"
+        elif experiment == "STRONG14000":
+            from engine001_strong14000_live import load_plan
+            archive_name = "Strong-vertex-optimization"
+            label = "Strong-14000 — независимое упрощение (MODEL_ONLY)"
+            reference_name, control_name = "strong14000-model-reference.png", "strong-original-native-control.png"
         elif experiment == "STRONG":
             from engine001_strong_live import load_plan
             archive_name = "S5-independent-strong-native"
@@ -481,7 +490,7 @@ class Fill001Tab:
         else:
             raise ValueError("Unknown frozen live experiment")
         quota_text = ("остановка перед новым штрихом при pointCount ≥ 5990/6000 (резерв 10 CHALK; текущий штрих может превысить порог)"
-                      if experiment in ("A41", "STRONG") else "резерв 300 CHALK")
+                      if experiment in ("A41", "STRONG", "STRONG14000") else "резерв 300 CHALK")
         selected = filedialog.askopenfilename(
             parent=self.root, title=f"{experiment}: оригинальный ZIP {archive_name}",
             filetypes=(("ZIP", "*.zip"),),
@@ -501,6 +510,7 @@ class Fill001Tab:
             # confirmed track (including the shared averaging of the two Y values).
             if not messagebox.askyesno(
                 label, f"План: {len(paths)} штрихов, {sum(len(p['points']) for p in paths)} вершин.\nПалитра вкладки 3: {palette_path.name} ({len(profile['colors'])} цветов).\n"
+                + ("69 коротких ненулевых штрихов; эталон — MODEL_ONLY, не Egret.\n" if experiment == "STRONG14000" else "") +
                 "Откройте чистую тестовую доску, видимую палитру и ползунок; выключите сглаживание. "
                 f"Stage6 управляет физической мышью, {quota_text}, Alt/Stop для остановки; без Clear. Продолжить?",
                 icon="warning", parent=self.root,
@@ -525,7 +535,9 @@ class Fill001Tab:
             return
         from engine001_a28_live import utc
         paths, out, _, _, experiment = pending
-        if experiment == "STRONG":
+        if experiment == "STRONG14000":
+            from engine001_strong14000_live import report_identity
+        elif experiment == "STRONG":
             from engine001_strong_live import report_identity
         elif experiment == "A41":
             from engine001_a41_live import report_identity
