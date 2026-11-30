@@ -1,6 +1,10 @@
-**ENGINE-001 S5 A39:** [A39 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a39--incremental-residual-fill-on-frozen-a38-2026-11-30).
-- [x] Preregister and implement independent prune/local residual-only fill arms; frozen A38/A27 intake and local synthetic contracts PASS.
-- [ ] Native Egret CI, archive/quality audit and user visual review; compare lengths/strokes/vertices and exact frozen contour, preserve failed attempts. Exact CHALK/E4/E5 NOT_RUN.
+**ENGINE-001 S5 A40:** [A40 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a40--cross-width-native-repair-of-a39-2026-11-30).
+- [x] Pin A39 failed input plans and audit, implement cross-width native deficit repair; local contracts/intake PASS.
+- [ ] Native CI and independent archive/phase/final gate audit; compare length/count/vertices; user visual review if positive; exact CHALK/E4/E5 NOT_RUN.
+
+**ENGINE-001 S5 A39:** [A39 protocol/results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a39--incremental-residual-fill-on-frozen-a38-2026-11-30).
+- [x] Preregister/implement two arms; local contracts and native CI 2/2 SUCCESS, archive/contour/final decoded RGBA equality audited.
+- [x] Record negative optimization: both plans return unchanged A38 after W1 prefix fallback. Intermediate local W2 -37.4% fill length, no final savings. Superseded by A40 repair, not user-accepted or promoted.
 
 **ENGINE-001 S5 A38:** [A38 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a38--a37-combined-endpoint-full-live-replay-with-p1-2026-11-29).
 - [x] Pin original A37 combined-endpoint and integrate separate Tab8 A38 entry with shared Stage6; local syntax and archive loader PASS.
