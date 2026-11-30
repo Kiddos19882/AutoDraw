@@ -1558,15 +1558,17 @@ class Stage6App:
         self, *, paths, profile, raw_brush_control, driver, bridge_root,
         session_id, output_dir, stop_event, log, finished_callback=None, experiment="A32",
     ) -> bool:
-        """A32/A34/A36/A38 replay: borrow the confirmed slider track and shared Stage6 ownership."""
-        if experiment not in ("A32", "A34", "A36", "A38"):
+        """A32/A34/A36/A38/A41 replay: borrow the confirmed slider track and shared Stage6 ownership."""
+        if experiment not in ("A32", "A34", "A36", "A38", "A41"):
             raise ValueError("Unknown frozen live experiment")
         if self.running or stop_event.is_set():
             raise RuntimeError(f"Stage6 busy or {experiment} stopped")
         # Read Tk fields on the UI thread, just as FILL and ordinary drawing do.
         calibration = self._read_brush_slider_calibration(check_area=False)
         from engine001_a285_native import NativeLiveReplay
-        if experiment == "A38":
+        if experiment == "A41":
+            from engine001_a41_live import report_identity, validate_paths
+        elif experiment == "A38":
             from engine001_a38_live import report_identity, validate_paths
         elif experiment == "A36":
             from engine001_a36_live import report_identity, validate_paths

@@ -1,7 +1,11 @@
+**ENGINE-001 S5 A41:** [A41 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a41--a40-local-2-live-replay-with-5990-cutoff-2026-11-30).
+- [x] Pin A40 Local 2 archive, separate Tab8 and Stage6 replay; A41-only 10-point reserve/5990 inclusive cutoff; local actual loader/negative and mocked contracts PASS.
+- [ ] CI audit and operator game replay with report/strokes/Bridge/PNG; measure run-bound CHALK and acceptance. E4/E5 NOT_RUN.
+
 **ENGINE-001 S5 A40:** [A40 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a40--cross-width-native-repair-of-a39-2026-11-30).
 - [x] Pin A39 failed input plans and audit, implement cross-width native deficit repair; local contracts/intake PASS.
 - [x] Native CI and independent archive/phase/final gate audit; four arms PASS, local-w01-try1 best length (-33.32% fill / -20.00% full), no reset.
-- [ ] Operator visual review/selection of candidate; separate game replay only after authorization. Exact CHALK/E4/E5 NOT_RUN.
+- [x] Operator selects Local 2 for game trial (not visual acceptance or production promotion); separate A41. Exact CHALK/E4/E5 NOT_RUN.
 
 **ENGINE-001 S5 A39:** [A39 protocol/results](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a39--incremental-residual-fill-on-frozen-a38-2026-11-30).
 - [x] Preregister/implement two arms; local contracts and native CI 2/2 SUCCESS, archive/contour/final decoded RGBA equality audited.

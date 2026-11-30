@@ -144,6 +144,24 @@ class QuotaLimited(Blocked):
     pass
 
 
+def replay_quota_policy(identity, default_reserve):
+    from engine001_a41_live import SCHEMA as A41_SCHEMA
+    if identity.get("schema") != A41_SCHEMA:
+        return default_reserve, None
+    from engine001_a41_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
+    require(identity == report_identity(), "A41 quota override requires exact frozen identity")
+    return QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT
+
+
+def replay_quota_reached(snapshot, reserve, stop_point_count=None):
+    count = exact(snapshot)
+    if stop_point_count is None:
+        return snapshot["remainingPoints"] < reserve
+    require(snapshot["maxPoints"] == stop_point_count + reserve,
+            "A41 requires the 6000-point game quota")
+    return count >= stop_point_count
+
+
 class NativeLiveReplay(LiveReplay):
     """Reuse A28.4 observation/capture; never invoke the old drawing or setter path."""
     legacy_pointer_witness = False
@@ -177,17 +195,21 @@ class NativeLiveReplay(LiveReplay):
         from drawing.mouse_executor import ExecutorConfig, MouseExecutor
         from fill001_v5_live_gate import verify_v5_live_gate
         from fill001_series_stage6_execution import QUOTA_SAFETY_MARGIN
+        reserve, stop_point_count = replay_quota_policy(self.plan_identity, QUOTA_SAFETY_MARGIN)
         report = dict(**self.plan_identity, run_id=self.id, started=utc(),
                       runner_sha256=digest(Path(__file__).read_bytes()),
                       observer_sha256=digest(Path(__file__).with_name("engine001_a28_live.py").read_bytes()),
                       bridge_session_id=self.session_id, startup="FILL001_SHARED_FIREFOX_MONITOR_BRIDGE",
                       input_transport="STAGE6_PYAUTOGUI", sampling_profile="P1", smooth=False, mode="normal",
                       planned_strokes=len(paths), planned_vertices=sum(len(p["points"]) for p in paths),
-                      quota_reserve=QUOTA_SAFETY_MARGIN, status="BLOCKED", exact_CHALK=None,
+                      quota_reserve=reserve, status="BLOCKED", exact_CHALK=None,
                       slider_calibration_source="TAB2_CONFIRMED_STAGE6",
                       slider_track=self.brush_control, raw_tab9_endpoints=self.raw_brush_control,
                       completed_strokes=0, attempted_strokes=0, unverified_strokes=0,
                       observed_CHALK=0, evidence_level="E4_PENDING")
+        if stop_point_count is not None:
+            report.update(quota_stop_point_count=stop_point_count,
+                          quota_stop_policy="BEFORE_STROKE_INCLUSIVE")
         before = last = selected = None
         verified = 0
         attempted = 0
@@ -200,6 +222,10 @@ class NativeLiveReplay(LiveReplay):
             label = self.plan_identity.get("plan_label", "A27 Joined")
             before,witnesses = self.preflight(paths)
             last = before
+            if stop_point_count is not None:
+                # Validate the 6000-point quota before any physical input.
+                require(not replay_quota_reached(before["snapshot"], reserve, stop_point_count),
+                        "A41 quota cutoff already reached at preflight")
             report.update(pre=before, passive_witnesses=witnesses,
                           bridge_passive_preflight=self.bridge_witness, board_bounds_css=self.bounds,
                           live_initial_radius=before["width"])
@@ -264,9 +290,9 @@ class NativeLiveReplay(LiveReplay):
                 state = self.check(self.read())
                 require(state["slot"]==last["slot"] and exact(state["snapshot"])==exact(last["snapshot"])
                         and state["empty"] and not state["active"], "Board drift before native control")
-                if state["snapshot"]["remainingPoints"] < QUOTA_SAFETY_MARGIN:
+                if replay_quota_reached(state["snapshot"], reserve, stop_point_count):
                     quota_limited=True
-                    raise QuotaLimited("FILL-001 300-point quota reserve")
+                    raise QuotaLimited(f"FILL-001 {reserve}-point quota reserve")
                 selected = None
                 detail = hooks.before_stroke(worker,index,stroke)
                 p = paths[index-1]
