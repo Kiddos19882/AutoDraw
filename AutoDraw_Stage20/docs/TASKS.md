@@ -1,6 +1,7 @@
 **ENGINE-001 S5 A27-V4-5990:** [A27-V4 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a27-v4-5990--isolated-live-replay-2026-12-02).
 - [x] Pin independently generated V4 archive and exact plan; implement separate Tab8/Stage6 replay and candidate-specific quota/telemetry. Current local intake/negative, synthetic mapping and 21 contracts PASS.
-- [ ] Confirm integration CI; operator test on verified clean board, retrieve report/strokes/Bridge/Monitor/PNG and review short-stroke acceptance and actual CHALK. E4/E5 NOT_RUN.
+- [x] Review new V4 UI/Stage6 and contracts in CI at `401b2363`: PASS; old A28 failure unchanged; Markdown/FILL001 safety PASS.
+- [ ] Operator test on verified clean board, retrieve report/strokes/Bridge/Monitor/PNG and review short-stroke acceptance and actual CHALK. E4/E5 NOT_RUN.
 
 **ENGINE-001 S5 Strong-14000:** [Strong-14000 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-strong-14000--isolated-live-replay-2026-12-01).
 - [x] Pin independent selected plan and implement distinct Tab8/Stage6 replay; original frozen baseline unchanged; local intake/negative and 18 contract checks PASS.
