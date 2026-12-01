@@ -315,6 +315,46 @@ class UnifiedAppCoreTests(unittest.TestCase):
         self.assertIsNone(report["exact_CHALK"])
         self.assertIsNone(tab._a28_pending)
 
+    def test_a27v4_ui_uses_frozen_archive_and_separate_startup_report(self):
+        from chalk_fill_ui import Fill001Tab
+        from engine001_a27_v4_live import report_identity
+        tab = object.__new__(Fill001Tab)
+        tab._firefox_thread = None
+        tab.root = Mock()
+        tab.output_dir = Path(self._data_tempdir.name)
+        tab.get_a28_palette_profile = Mock(return_value=(Path("saved.json"), {"colors": [1]}))
+        tab.brush_tab = Mock()
+        tab.on_a28_run = Mock()
+        tab.start_firefox_monitor = Mock()
+        paths = [{"points": [{"x": 1, "y": 1}, {"x": 2, "y": 2}]}]
+        with patch("chalk_fill_ui.filedialog.askopenfilename", return_value="A27-V4-5990-live.zip") as dialog, \
+             patch("engine001_a27_v4_live.load_plan", return_value=(paths, b"v4", b"a27")) as load, \
+             patch("engine001_a285_native.palette_targets") as gate, \
+             patch("chalk_fill_ui.messagebox.askyesno", return_value=True) as confirm, \
+             patch("chalk_fill_ui.messagebox.showerror") as error:
+            tab.start_a28_live("A27V4")
+        self.assertIn("A27V4", dialog.call_args.kwargs["title"])
+        load.assert_called_once_with("A27-V4-5990-live.zip")
+        gate.assert_called_once_with(paths, {"colors": [1]})
+        error.assert_not_called()
+        self.assertIn("5990/6000", confirm.call_args.args[1])
+        self.assertIn("резерв 10 CHALK", confirm.call_args.args[1])
+        self.assertIn("137 коротких", confirm.call_args.args[1])
+        self.assertIn("MODEL_ONLY", confirm.call_args.args[1])
+        tab.start_firefox_monitor.assert_called_once_with()
+        pending_paths, out, _, _, experiment = tab._a28_pending
+        self.assertIs(pending_paths, paths)
+        self.assertEqual(experiment, "A27V4")
+        self.assertEqual(out.parent.name, "engine001_s5_a27v4_native")
+        self.assertEqual((out / "v4-model-reference.png").read_bytes(), b"v4")
+        self.assertEqual((out / "a27-native-control.png").read_bytes(), b"a27")
+        tab._finish_a28_startup("test")
+        report = json.loads((out / "report.json").read_text("utf-8"))
+        self.assertEqual({k: report[k] for k in report_identity()}, report_identity())
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertIsNone(report["exact_CHALK"])
+        self.assertIsNone(tab._a28_pending)
+
     def test_a28_reuses_tab2_normalized_slider_and_shared_owner(self):
         executor=object.__new__(integrated_app.Stage6App)
         executor.running=False
@@ -437,6 +477,20 @@ class UnifiedAppCoreTests(unittest.TestCase):
                 from engine001_strong14000_live import report_identity as strong_identity, validate_paths as strong_validate
                 self.assertEqual(replay.call_args.kwargs["plan_identity"],strong_identity())
                 self.assertIs(replay.call_args.kwargs["plan_validator"],strong_validate)
+                self.assertEqual(replay.call_args.kwargs["brush_control"],track)
+                replay.return_value.run.assert_called_once_with([])
+                replay.reset_mock()
+                self.assertTrue(executor.start_a28_single_run(
+                    paths=[],profile={},raw_brush_control=control,driver=None,
+                    bridge_root=Path("unused"),session_id="test",output_dir=Path("unused"),
+                    stop_event=stop,log=lambda _:None,experiment="A27V4",
+                ))
+                self.assertIs(owner.call_args.kwargs["stop_event"],stop)
+                self.assertEqual(owner.call_args.kwargs["label"], "A27V4 Stage6")
+                owner.call_args.args[0]()
+                from engine001_a27_v4_live import report_identity as v4_identity, validate_paths as v4_validate
+                self.assertEqual(replay.call_args.kwargs["plan_identity"],v4_identity())
+                self.assertIs(replay.call_args.kwargs["plan_validator"],v4_validate)
                 self.assertEqual(replay.call_args.kwargs["brush_control"],track)
                 replay.return_value.run.assert_called_once_with([])
         executor.running=True

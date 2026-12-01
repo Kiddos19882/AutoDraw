@@ -148,6 +148,7 @@ def replay_quota_policy(identity, default_reserve):
     from engine001_a41_live import SCHEMA as A41_SCHEMA
     from engine001_strong_live import SCHEMA as STRONG_SCHEMA
     from engine001_strong14000_live import SCHEMA as STRONG14000_SCHEMA
+    from engine001_a27_v4_live import SCHEMA as A27V4_SCHEMA
     if identity.get("schema") == A41_SCHEMA:
         from engine001_a41_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
         require(identity == report_identity(), "A41 quota override requires exact frozen identity")
@@ -157,6 +158,9 @@ def replay_quota_policy(identity, default_reserve):
     elif identity.get("schema") == STRONG14000_SCHEMA:
         from engine001_strong14000_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
         require(identity == report_identity(), "Strong-14000 quota override requires exact frozen identity")
+    elif identity.get("schema") == A27V4_SCHEMA:
+        from engine001_a27_v4_live import QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT, report_identity
+        require(identity == report_identity(), "A27-V4 quota override requires exact frozen identity")
     else:
         return default_reserve, None
     return QUOTA_RESERVE, QUOTA_STOP_POINT_COUNT
@@ -222,7 +226,9 @@ class NativeLiveReplay(LiveReplay):
         before = last = selected = None
         from engine001_strong_live import SCHEMA as STRONG_SCHEMA
         from engine001_strong14000_live import SCHEMA as STRONG14000_SCHEMA
-        is_strong = self.plan_identity.get("schema") in (STRONG_SCHEMA, STRONG14000_SCHEMA)
+        from engine001_a27_v4_live import SCHEMA as A27V4_SCHEMA
+        detailed_stroke_telemetry = self.plan_identity.get("schema") in (
+            STRONG_SCHEMA, STRONG14000_SCHEMA, A27V4_SCHEMA)
         stroke_started = None
         verified = 0
         attempted = 0
@@ -316,7 +322,7 @@ class NativeLiveReplay(LiveReplay):
                         and state["smooth"] is False, "Native UI tool selection mismatch")
                 selected=p
                 self.verify_bridge(force=True)
-                if is_strong:
+                if detailed_stroke_telemetry:
                     stroke_started = time.monotonic()
                 return detail
 
@@ -331,7 +337,7 @@ class NativeLiveReplay(LiveReplay):
                     row=observe_native_stroke(
                         p,last,post,lambda slot:self.read("stroke",{"index":slot}))
                     row["attempt_index"]=index
-                    if is_strong:
+                    if detailed_stroke_telemetry:
                         row.update(planned_vertices=len(p["points"]), planned_width=p["width"],
                                    planned_length_logical=math.fsum(math.hypot(b["x"]-a["x"],b["y"]-a["y"]) for a,b in zip(p["points"],p["points"][1:])),
                                    stroke_observation_elapsed_s=time.monotonic()-stroke_started)

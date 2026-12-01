@@ -452,6 +452,137 @@ class Contracts(unittest.TestCase):
             self.assertEqual(result["exact_CHALK"],3)
             self.assertEqual(result["post"]["snapshot"]["pointCount"],5992)
 
+    def test_a27v4_frozen_intake_and_tamper_rejection(self):
+        import copy
+        import gzip
+        import zipfile
+        import engine001_a27_v4_live as v4
+        p = paths()[:2]
+        p[0]["points"] = [dict(x=10,y=20),dict(x=10.6,y=20.6)]
+        canonical = v4.digest(json.dumps(p,sort_keys=True,separators=(",",":"),
+                                         allow_nan=False).encode())
+        packed = gzip.compress(json.dumps(p).encode(),mtime=0)
+        reference, control = b"model-only", b"native-control"
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp)/"test.zip"
+            def write_zip(plan):
+                with zipfile.ZipFile(archive,"w") as z:
+                    z.writestr(v4.PLAN_MEMBER,plan)
+                    z.writestr(v4.REFERENCE_MEMBER,reference)
+                    z.writestr(v4.CONTROL_MEMBER,control)
+            write_zip(packed)
+            with patch.multiple(v4,FULL_STROKES=2,FULL_VERTICES=4,SHORT_STROKES=1,
+                                AT_MOST_ONE_LOGICAL=1,COLORS=frozenset(s["colorRgb"] for s in p),
+                                CANONICAL_SHA=canonical,PLAN_SHA=v4.digest(packed),
+                                ARCHIVE_SHA=v4.digest(archive.read_bytes()),
+                                REFERENCE_SHA=v4.digest(reference),CONTROL_SHA=v4.digest(control)):
+                self.assertEqual(v4.load_plan(archive),(p,reference,control))
+                for mutate in (
+                    lambda q:q.reverse(),
+                    lambda q:q[0]["points"][1].update(x=10.7),
+                    lambda q:q[0]["points"].append(dict(x=12,y=20)),
+                    lambda q:q[0]["points"][1].update(q[0]["points"][0]),
+                    lambda q:q[0]["points"][0].update(x=float("nan")),
+                    lambda q:q[0].update(width=11),
+                    lambda q:q[0].update(colorRgb=0),
+                    lambda q:q[0].update(strokeId=q[1]["strokeId"]),
+                    lambda q:q.pop(),
+                ):
+                    changed=copy.deepcopy(p)
+                    mutate(changed)
+                    with self.assertRaises(Blocked):
+                        v4.validate_paths(changed)
+                write_zip(packed+b"tampered")
+                with self.assertRaisesRegex(Blocked,"archive SHA"):
+                    v4.load_plan(archive)
+                with patch.object(v4,"ARCHIVE_SHA",v4.digest(archive.read_bytes())):
+                    with self.assertRaisesRegex(Blocked,"member SHA"):
+                        v4.load_plan(archive)
+
+    def test_a27v4_frozen_quota_override_is_inclusive_and_isolated(self):
+        from engine001_a27_v4_live import report_identity
+        from engine001_a285_native import replay_quota_policy, replay_quota_reached
+        identity = report_identity()
+        self.assertEqual(replay_quota_policy(identity,300),(10,5990))
+        self.assertEqual(replay_quota_policy({},300),(300,None))
+        for count,expected in ((5989,False),(5990,True),(5991,True),(6000,True)):
+            snap=self.stroke_state(1,count)["snapshot"]
+            self.assertEqual(replay_quota_reached(snap,10,5990),expected)
+        for count,expected in ((5699,False),(5700,False),(5701,True)):
+            self.assertEqual(replay_quota_reached(self.stroke_state(1,count)["snapshot"],300),expected)
+        with self.assertRaises(Blocked):
+            replay_quota_policy(dict(identity,requested_quota_reserve=0),300)
+        with self.assertRaises(Blocked):
+            replay_quota_reached(dict(self.stroke_state(1,5990)["snapshot"],maxPoints=6100,remainingPoints=110),10,5990)
+        with self.assertRaises(Blocked):
+            replay_quota_reached(dict(self.stroke_state(1,5990)["snapshot"],isExact=False),10,5990)
+
+    def test_a27v4_guard_stops_next_stroke_after_cutoff_with_exact_delta(self):
+        from engine001_a27_v4_live import report_identity
+        from engine001_a285_native import QuotaLimited
+        planned=paths()[:2]
+        planned[0]["points"]=planned[0]["points"][:2]
+        current=dict(self.stroke_state(10,5989),width=1,colorRgb=planned[0]["colorRgb"],smooth=False)
+        attempted=[]
+        self_state=self.stroke_state
+        class Config:
+            def __init__(self,**kwargs):self.fields=kwargs
+            def to_dict(self):return self.fields
+        class Worker:
+            def __init__(self,*args,**kwargs):pass
+            def execute(self,plan,x,y,*,progress,preflight,before_stroke,after_stroke):
+                nonlocal current
+                preflight(self)
+                before_stroke(self,1,planned[0])
+                attempted.append(planned[0]["strokeId"])
+                current=dict(self_state(11,5991),width=1,colorRgb=planned[0]["colorRgb"],smooth=False)
+                after_stroke(self,1,planned[0])
+                try:before_stroke(self,2,planned[1])
+                except QuotaLimited:
+                    return SimpleNamespace(status="failed",mouse_release_succeeded=True,error="quota",
+                                           to_dict=lambda cfg:{"status":"failed"})
+                raise AssertionError("Second stroke started after cutoff")
+        hooks=SimpleNamespace(targets={},preflight=lambda worker:None,before_stroke=lambda *args:None,to_report=lambda:{})
+        modules={
+            "drawing.color_plan_execution":SimpleNamespace(ColorPlanExecutionHooks=lambda *a,**k:hooks),
+            "drawing.mouse_executor":SimpleNamespace(ExecutorConfig=Config,MouseExecutor=Worker),
+            "fill001_v5_live_gate":SimpleNamespace(verify_v5_live_gate=Mock()),
+            "fill001_series_stage6_execution":SimpleNamespace(QUOTA_SAFETY_MARGIN=300),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            replay=NativeLiveReplay(Mock(),Path(tmp),threading.Event(),lambda _:None,
+                                    profile={},brush_control={},native_mouse=Mock(),
+                                    plan_identity=report_identity(),plan_validator=Mock())
+            replay.bridge_witness={"roi":ROI,"mapping":{"boardpane_mapping_sha256":"fixture"}}
+            replay.preflight=lambda paths:(dict(current),{})
+            replay.verify_bridge=Mock()
+            replay.check=lambda state:state
+            replay.capture=lambda name:{"name":name}
+            def read(op="read",options=None):
+                if op=="stroke":
+                    p=planned[0]
+                    return dict(points=p["points"],width=p["width"],colorRgb=p["colorRgb"],smooth=False)
+                return dict(current)
+            replay.read=read
+            replay.driver.execute_script.side_effect=lambda *_:dict(current["snapshot"],pointCountMatches=True)
+            with patch.dict(sys.modules,modules), \
+                 patch("engine001_a285_native.desktop_plan",return_value=object()), \
+                 patch("engine001_a285_native.slider_calibration",return_value=object()), \
+                 patch("engine001_a285_native.time.sleep"):
+                result=replay.run(planned)
+            rows=[json.loads(line) for line in (Path(tmp)/"strokes.jsonl").read_text().splitlines()]
+            self.assertEqual(len(rows),1)
+            self.assertEqual(rows[0]["planned_vertices"],2)
+            self.assertEqual(rows[0]["planned_width"],1)
+            self.assertGreater(rows[0]["planned_length_logical"],0)
+            self.assertGreaterEqual(rows[0]["stroke_observation_elapsed_s"],0)
+            self.assertEqual(attempted,["a"])
+            self.assertEqual(result["status"],"QUOTA_LIMITED",result.get("reason"))
+            self.assertEqual(result["quota_reserve"],10)
+            self.assertEqual(result["quota_stop_point_count"],5990)
+            self.assertEqual(result["exact_CHALK"],2)
+            self.assertEqual(result["post"]["snapshot"]["pointCount"],5991)
+
     def test_current_worker_uses_native_replay_and_stage6(self):
         source=(ROOT/"source/preparation/engine001_a285_native.py").read_text(encoding="utf-8")
         parsed=ast.parse(source)

@@ -1,3 +1,7 @@
+## DEC-075. A27-V4-5990 selected for isolated live replay (2026-12-02)
+
+User selects exact V4 from independent A27 reconstruction, 2995 strokes/5990 vertices. Freeze new ZIP and canonical hash, preserve all supplied geometry and order. Permit 137 nonzero short paths only for this exact diagnostic identity; no shared no-collapse/safety relaxation or native-quality claim. Shared Stage6/P1 with inclusive 5990 cutoff, no changes to production defaults or other experiments. See [A27-V4 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a27-v4-5990--isolated-live-replay-2026-12-02).
+
 ## DEC-074. Strong-14000 selected for isolated live replay (2026-12-01)
 
 User requests the exact independently reduced 14000-vertex candidate for game testing. Preserve original Strong and all other variants. Only the selected canonical hash is admissible for this diagnostic replay; 69 nonzero short polylines (below the historical >5 source px rule) are retained for this exact candidate, not a change to the original quality threshold, original loader, Stage6 no-collapse/ROI/foreground/stop safety, or production defaults. Model preview is not native evidence. [Strong-14000 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-strong-14000--isolated-live-replay-2026-12-01).
