@@ -1,0 +1,41 @@
+name: ENGINE-001 S5 independent V4 transfer T1
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/image-geometry-optimization]
+    paths:
+      - '.github/workflows/engine001-s5-independent-v4-transfer-t1.yml'
+      - 'AutoDraw_Stage20/tests/independent_v4_transfer/optimizer.cpp'
+      - 'AutoDraw_Stage20/tests/run_engine001_s5_independent_v4_transfer.py'
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [home, hello, pink, second-png, wv]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install selenium==4.38.0 numpy==2.2.6 scipy==1.15.3 Pillow==11.3.0 scikit-image==0.25.2 opencv-python-headless==4.11.0.86 requests==2.32.5 networkx==3.4.2 PyMaxflow==1.3.2
+      - name: Compile independent V4 optimizer
+        shell: bash
+        run: g++ -O3 -std=c++17 AutoDraw_Stage20/tests/independent_v4_transfer/optimizer.cpp -o v4-transfer-opt.exe
+      - name: Generate and replay using real Egret
+        run: python AutoDraw_Stage20/tests/run_engine001_s5_independent_v4_transfer.py --case ${{ matrix.case }} --output "${{ runner.temp }}/v4-transfer-${{ matrix.case }}" --optimizer v4-transfer-opt.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: S5-independent-V4-T1-${{ matrix.case }}
+          path: ${{ runner.temp }}/v4-transfer-${{ matrix.case }}
+          if-no-files-found: error
