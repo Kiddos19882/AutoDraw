@@ -95,6 +95,16 @@ def prepare(case, out):
     x0,y0=(BOARD_W-w)//2,(BOARD_H-h)//2
     assert x0>=0 and y0>=0
     crop.save(out/"target.png")
+    prepare_masks(crop,colors,out)
+    cfg=dict(case=case,source=CASES[case],source_sha256=sha(ROOT/CASES[case]),source_size=list(original.size),source_colors=colors.tolist(),
+             board_size=[BOARD_W,BOARD_H],crop=[x0,y0,w,h],inner_size=[iw,ih],no_crop=True,
+             palette=list(map(lambda c:int.from_bytes(bytes(c),"big"),colors)),weights={"boundary":1.25,"narrow":1.5,"dark":.35},
+             short_min_backing_px=2.5,ordinary_min_backing_px=5.5,source_palette_manifest=json.loads((source/"palette.json").read_text("utf8")))
+    write(out/"config.json",cfg)
+    return cfg
+
+def prepare_masks(crop,colors,out):
+    w,h=crop.size
     pal = np.vstack([colors,np.full((1,3),255,np.uint8)]).astype(np.int16)
     a = np.asarray(crop,dtype=np.int16)
     diff = np.abs(a[:,:,None,:]-pal[None,None,:,:]).sum(-1)
@@ -120,12 +130,6 @@ def prepare(case, out):
             occ=ndi.convolve((label==i).astype(np.float32),k,mode="constant",cval=0)
             for v,thresh in enumerate((.82,.56)):
                 (occ>=thresh).astype(np.uint8).tofile(out/f"m{brush}_{i}_{v}.bin")
-    cfg=dict(case=case,source=CASES[case],source_sha256=sha(ROOT/CASES[case]),source_size=list(original.size),source_colors=colors.tolist(),
-             board_size=[BOARD_W,BOARD_H],crop=[x0,y0,w,h],inner_size=[iw,ih],no_crop=True,
-             palette=list(map(lambda c:int.from_bytes(bytes(c),"big"),colors)),weights={"boundary":1.25,"narrow":1.5,"dark":.35},
-             short_min_backing_px=2.5,ordinary_min_backing_px=5.5,source_palette_manifest=json.loads((source/"palette.json").read_text("utf8")))
-    write(out/"config.json",cfg)
-    return cfg
 
 def measures(image,target,colors):
     a=np.asarray(image,dtype=np.int16); t=np.asarray(target,dtype=np.int16)
@@ -153,9 +157,9 @@ def render_model(paths, cfg):
         for x,y in pts:d.ellipse((x-r,y-r,x+r,y+r),fill=rgb)
     return im.resize((w,h),Image.Resampling.LANCZOS)
 
-def generate(case,out,exe):
+def generate(case,out,exe,prepare_fn=None):
     start=time.monotonic()
-    cfg=prepare(case,out); x0,y0,w,h=cfg["crop"]; pal=cfg["palette"]
+    cfg=(prepare_fn or prepare)(case,out); x0,y0,w,h=cfg["crop"]; pal=cfg["palette"]
     with (out/"optimizer.log").open("wb") as log:
         subprocess.run([str(exe),str(w),str(h),str(len(pal)+1)],cwd=out,stdout=log,stderr=log,check=True)
     paths=[]
