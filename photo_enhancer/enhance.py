@@ -11,6 +11,8 @@ PRESETS = {
     'balanced': (0.25, 0.24, 0.45, 0.22, 0.18),
     'bright': (0.38, 0.32, 0.60, 0.26, 0.20),
 }
+ADVANCED_PRESETS = ('clahe', 'retinex')
+ALL_PRESETS = (*PRESETS, *ADVANCED_PRESETS)
 EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff'}
 LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
@@ -28,6 +30,9 @@ def load_rgb(path):
 
 
 def enhance(im, preset='balanced', strength=1.0):
+    if preset in ADVANCED_PRESETS:
+        from advanced import advanced_enhance
+        return advanced_enhance(im, enhance(im, 'balanced'), preset, strength)
     exposure, shadows, white_balance, denoise, sharpness = PRESETS[preset]
     rgb = np.asarray(im.convert('RGB'), dtype=np.float32) / 255.0
     y = rgb @ LUMA
@@ -73,7 +78,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='Image or directory (non-recursive)')
     parser.add_argument('output', type=Path, help='Separate output directory')
-    parser.add_argument('--preset', choices=[*PRESETS, 'all'], default='balanced')
+    parser.add_argument('--preset', choices=[*ALL_PRESETS, 'all'], default='balanced')
     parser.add_argument('--strength', type=float, default=1.0)
     parser.add_argument('--quality', type=int, default=95)
     parser.add_argument('--compare', action='store_true', help='Save side-by-side previews')
@@ -91,7 +96,7 @@ def main():
     for path in files:
         try:
             original = load_rgb(path)
-            for preset in PRESETS if args.preset == 'all' else [args.preset]:
+            for preset in ALL_PRESETS if args.preset == 'all' else [args.preset]:
                 result = enhance(original, preset, args.strength)
                 name = f'{path.name}_{preset}.jpg'
                 save_jpeg(result, args.output / name, args.quality)
