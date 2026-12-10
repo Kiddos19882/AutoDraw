@@ -1,0 +1,5 @@
+input/
+output/
+output*/
+.venv/
+__pycache__/
