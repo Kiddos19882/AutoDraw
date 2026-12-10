@@ -14,7 +14,8 @@ PRESETS = {
 ADVANCED_PRESETS = ('clahe', 'retinex')
 EXTRA_PRESETS = ('lime', 'shades_of_gray', 'gray_edge', 'exposure_fusion',
                  'guided_filter', 'interior')
-ALL_PRESETS = (*PRESETS, *ADVANCED_PRESETS, *EXTRA_PRESETS)
+PRO_PRESETS = ('interior_pro_natural', 'interior_pro_balanced', 'interior_pro_bright')
+ALL_PRESETS = (*PRESETS, *ADVANCED_PRESETS, *EXTRA_PRESETS, *PRO_PRESETS)
 EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff'}
 LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
@@ -32,6 +33,9 @@ def load_rgb(path):
 
 
 def enhance(im, preset='balanced', strength=1.0):
+    if preset in PRO_PRESETS:
+        from interior_pro import interior_pro
+        return interior_pro(im, preset, strength)
     if preset in EXTRA_PRESETS:
         from illumination import extra_enhance
         return extra_enhance(im, preset, strength)
