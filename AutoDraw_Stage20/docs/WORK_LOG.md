@@ -1,3 +1,5 @@
+**2026-12-22 · ICM-13–16.** [ICM-09–12 CI](https://github.com/Kiddos19882/AutoDraw/actions/runs/51068230915) — 8648 объектов, история для всех, 193 UNKNOWN и 70 неоднозначных связей. Добавлены маршруты по модулям, отдельные S0–S3 и [поиск доказательств](icm/experiments/CONTEXT.md). Старые задачи классифицируются с сохранением оснований, без автоматического закрытия.
+
 **2026-12-22 · ICM-09–12.** [План](ROADMAP.md) на c4a72ee, [метод и граф](icm/architecture/CONTEXT.md). База Git 7947 файлов и 700 каталогов. Инвентаризация воспроизводится на HEAD в CI. Статические кандидаты требуют проверки до изменений.
 
 **2026-12-22 · ICM-07 Windows.** [Linux](https://github.com/Kiddos19882/AutoDraw/actions/runs/51030734498) PASS, [Windows P4C0](https://github.com/Kiddos19882/AutoDraw/actions/runs/51030734672) FAIL при сверке пяти новых снимков на cf7a29a. Применён -text по аналогии с архивом 2026-11-08. При повторном checkout с core.autocrlf=true проверены 5/5 исходных blob SHA.

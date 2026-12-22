@@ -28,6 +28,8 @@ def classify(path):
         return 'ci', 'ACTIVE', 'workflow definition'
     if path.startswith('photo_enhancer/'):
         return 'photo', 'ACTIVE', 'standalone utility'
+    if rel == 'TEST_RESULTS.txt':
+        return 'tests', 'LEGACY', 'historical text report'
     if '_HISTORY_' in name:
         return 'docs', 'FROZEN', 'snapshot'
     if rel in ENTRY or path == STAGE[:-1]:

@@ -46,6 +46,8 @@ jobs:
           python-version: "3.11"
       - name: Index repository history, dependencies and Actions
         run: python AutoDraw_Stage20/tools/icm_inventory.py "$RUNNER_TEMP/icm-inventory.json"
+      - name: Trace experiment evidence and archived tasks
+        run: python AutoDraw_Stage20/tools/icm_ledger.py "$RUNNER_TEMP/icm-ledger.json"
       - name: Test ICM recovery and build dependency graph
         run: |
           python -m unittest discover -s AutoDraw_Stage20/tools/tests -p "test_check_icm.py" -v
@@ -65,6 +67,7 @@ jobs:
           name: autodraw-markdown-integrity
           path: |
             ${{ runner.temp }}/icm-inventory.json
+            ${{ runner.temp }}/icm-ledger.json
             ${{ runner.temp }}/icm-graph.json
             ${{ runner.temp }}/docs-integrity.json
             ${{ runner.temp }}/capability-usage.json

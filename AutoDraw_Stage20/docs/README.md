@@ -426,3 +426,24 @@
 - (ф) [icm/live/CONTEXT.md](icm/live/CONTEXT.md)
 
 </details>
+
+## Контракты модулей и исследований
+
+- (ф) [Приложение и интерфейс](../CONTEXT.md)
+- (ф) [Границы подготовки и исполнения](../source/CONTEXT.md)
+- (ф) [Подготовка и планировщики](../source/preparation/CONTEXT.md)
+- (ф) [Исполнитель Stage6](../source/executor/CONTEXT.md)
+- (ф) [Game Monitor и Bridge](../source/game_monitor/CONTEXT.md)
+- (ф) [Модель DrawingPlan](../geometry_models/CONTEXT.md)
+- (ф) [Обработка изображений](../shared_image_processing/CONTEXT.md)
+- (ф) [Палитры, профили и данные](../data/CONTEXT.md)
+- (ф) [Сохранённый движок Egret](../gameEngine/CONTEXT.md)
+- (ф) [Тесты и воспроизведение](../tests/CONTEXT.md)
+- (ф) [Инструменты сопровождения](../tools/CONTEXT.md)
+- (ф) [Photo Enhancer](../../photo_enhancer/CONTEXT.md)
+- (ф) [GitHub Actions](../../.github/workflows/CONTEXT.md)
+- (ф) [Сборка Windows](icm/build/CONTEXT.md)
+- (ф) [S0 · Разделение корпуса](icm/S0/CONTEXT.md)
+- (ф) [S1 · Геометрия кисти](icm/S1/CONTEXT.md)
+- (ф) [S2 · Физическое покрытие](icm/S2/CONTEXT.md)
+- (ф) [S3 · Композиция цветов](icm/S3/CONTEXT.md)

@@ -22,3 +22,34 @@
 Переход допускается после проверки конкретного выхода. При FAIL сохрани причину и входы. PARTIAL, BLOCKED и NOT_RUN оставь явными. При расхождении фактов с указателями сначала разреши конфликт.
 
 Использован [ICM Architect](../../../.agents/skills/icm-architect/SKILL.md) на 8bc2f56. Для AutoDraw роль каталога выполняет README, роль проверки — существующие отчёты и CI. Отдельные check.md и копии исходных результатов не создаются. Автоматические генераторы из комплекта не запускаются на репозитории.
+
+## Прямые маршруты по компонентам
+
+- [Приложение и интерфейс](../../CONTEXT.md)
+- [Границы подготовки и исполнения](../../source/CONTEXT.md)
+- [Подготовка и планировщики](../../source/preparation/CONTEXT.md)
+- [Исполнитель Stage6](../../source/executor/CONTEXT.md)
+- [Game Monitor и Bridge](../../source/game_monitor/CONTEXT.md)
+- [Модель DrawingPlan](../../geometry_models/CONTEXT.md)
+- [Обработка изображений](../../shared_image_processing/CONTEXT.md)
+- [Палитры, профили и данные](../../data/CONTEXT.md)
+- [Сохранённый движок Egret](../../gameEngine/CONTEXT.md)
+- [Тесты и воспроизведение](../../tests/CONTEXT.md)
+- [Инструменты сопровождения](../../tools/CONTEXT.md)
+- [Photo Enhancer](../../../photo_enhancer/CONTEXT.md)
+- [GitHub Actions](../../../.github/workflows/CONTEXT.md)
+- [Сборка Windows](build/CONTEXT.md)
+- [S0 · Разделение корпуса](S0/CONTEXT.md)
+- [S1 · Геометрия кисти](S1/CONTEXT.md)
+- [S2 · Физическое покрытие](S2/CONTEXT.md)
+- [S3 · Композиция цветов](S3/CONTEXT.md)
+
+## Поиск знаний
+
+| Вопрос | Источник и действие |
+|---|---|
+| Почему решение принято | [DECISIONS](../DECISIONS.md), ID и область решения |
+| Что нельзя нарушить | [Инварианты](../ENGINEERING_INVARIANTS.md), затем контракт компонента |
+| Что остаётся нерешённым | [Статус](../PROJECT_STATUS.md) и [задачи](../TASKS.md). Для исторической отметки см. [правила разбора](experiments/CONTEXT.md) |
+| Какую гипотезу проверяли | [Протокол и результаты](../TEST_RESULTS.md), [отклонённые варианты](experiments/REJECTED.md). Открытая причинная гипотеза A42 требует привязанного run |
+| С чем сравнивать | [Контрольные планы](S5/BASELINES.md) и [приёмка](experiments/CONTEXT.md). Не смешивай версии и условия |

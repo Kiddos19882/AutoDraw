@@ -7,7 +7,7 @@ from pathlib import Path
 from check_markdown_docs import heading_anchors, local_target, markdown_links
 
 CONTROL = ('PROJECT_STATUS', 'TASKS', 'ROADMAP')
-ROUTES = ('S0-S3', 'S4', 'S5', 'S5/vertices', 'S5/contours', 'S5/fill',
+ROUTES = ('S0', 'S1', 'S2', 'S3', 'build', 'S0-S3', 'S4', 'S5', 'S5/vertices', 'S5/contours', 'S5/fill',
           'S5/egret', 'S6', 'live', 'architecture', 'experiments')
 
 
@@ -17,7 +17,7 @@ def state_errors(pages, register, results):
     if any(len(rows) != 1 or rows != focus[0] for rows in focus):
         return ['missing or conflicting focus']
     project, stage, experiment = focus[0][0].split(' / ') if focus[0][0].count(' / ') == 2 else ('', '', '')
-    ids = re.findall(r'^\| ([A-Za-z0-9.-]+) \|', register, re.M)
+    ids = re.findall(r'^\| ([A-Za-z0-9.-]+) \|', register.split('\n## ', 1)[0], re.M)
     ids = [key for key in ids if key != 'ID']
     if not ids or len(ids) != len(set(ids)) or ids[0] != experiment:
         errors.append('duplicate ID or stale register')
@@ -65,11 +65,20 @@ def audit(root):
                           read(docs / 'TEST_RESULTS.md'))
     routes = {context / name / 'CONTEXT.md' for name in ROUTES}
     main = context / 'CONTEXT.md'
-    routing = set(context.rglob('*.md')) | {entry}
+    local = {root / area / 'CONTEXT.md' for area in (
+        '.', 'source', 'source/preparation', 'source/executor', 'source/game_monitor',
+        'geometry_models', 'shared_image_processing', 'data', 'gameEngine', 'tests', 'tools')}
+    local.update(repo / area / 'CONTEXT.md' for area in ('photo_enhancer', '.github/workflows'))
+    routes.update(local)
+    routing = set(context.rglob('*.md')) | {entry} | local
     graph = {}
     anchors = {}
-    for path in sorted(set(root.rglob('*.md')) | {entry}):
+    for path in sorted(set(root.rglob('*.md')) | routing):
         targets = set()
+        if not path.is_file():
+            errors.append('missing route: ' + str(path))
+            graph[path] = set()
+            continue
         content = read(path)
         for _, dest in markdown_links(content):
             pair = local_target(path, dest)
