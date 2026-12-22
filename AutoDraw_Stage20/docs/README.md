@@ -12,6 +12,8 @@
 - [Аудит движка, принятых точек и renderer](CHALK_GAME_ENGINE_POINT_COST_AND_BRUSH_WIDTH_2026-11-03.md) — сопоставление версий, доказательства и границы выводов.
 - [Game Monitor / Bridge API](GAME_MONITOR_BRIDGE_REFERENCE.md) — фактические интерфейсы наблюдателя.
 
+Снимки bd051bd защищены от преобразования окончаний строк через (ф) .gitattributes. Хеши исходных байтов указаны в [манифесте](HISTORY_SNAPSHOT_PROVENANCE.json).
+
 ## Каталог
 
 <details>
