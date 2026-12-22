@@ -8,7 +8,7 @@ from check_markdown_docs import git_blob_sha
 
 SNAPSHOT = 'TASKS_HISTORY_bd051bd.md'
 SERIES = re.compile(
-    r'(?<![\w])(?:A(?:[1-9]|[1-9]\d)(?:\.\d+)*|Strong(?:-14000)?|V[45]-T[123]|'
+    r'(?<![\w])(?:A(?:211|[1-9]\d?)(?:\.\d{1,2})?(?!\.\d)|Strong(?:-14000)?|V[45]-T[123]|'
     r'(?:BPRED|ENGINE|FILL|INT|GEOM|CORP|CHALK|MON)-?\d+[A-Z]?|'
     r'S[0-6](?:V\d+[A-Z]?|-R\d+(?:\.\d+)?)?|P4[A-Z]\d+|DEC-\d{3}|INV-\d+)'
     r'(?![\w])', re.I)
@@ -80,7 +80,21 @@ def sections(path):
 
 def index(docs):
     rows, ids = [], set()
-    for path in sorted(docs.glob('*.md')):
+    extra = docs/'icm/experiments/CONTEXT.md'
+    for path in [*sorted(docs.glob('*.md')), extra]:
+        if path == extra:
+            body = path.read_text(encoding='utf8')
+            for line, text in enumerate(body.splitlines(), 1):
+                if not text.startswith('| ') or not re.search(r'actions/runs/|DEC-0|TEST_RESULTS.md#', text):
+                    continue
+                fields = text.split('|')
+                rows.append(dict(locator=f'icm/experiments/CONTEXT#L{line}',
+                                 source='icm/experiments/CONTEXT.md', line=line, title=text,
+                                 tags=[fields[1].strip().upper()], mentions=[],
+                                 sha=re.findall(r'\[([0-9a-f]{8})\]', text),
+                                 runs=re.findall(r'actions/runs/(\d+)', text),
+                                 levels=[], outcomes=[], links=re.findall(r'\]\(([^)]+)\)', text)))
+            continue
         if '_HISTORY_' in path.name or not (
                 path.stem.startswith(('ENGINE', 'BPRED', 'FILL', 'CHALK', 'GEOM', 'INT', 'CORP'))
                 or path.stem in {'TEST_RESULTS', 'DECISIONS', 'ENGINEERING_INVARIANTS',

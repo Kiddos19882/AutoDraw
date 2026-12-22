@@ -117,11 +117,8 @@ def audit(root):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--graph', type=Path)
-    args = parser.parse_args()
-    errors, graph = audit(Path(__file__).resolve().parents[1])
-    if args.graph:
-        args.graph.write_text(json.dumps(graph, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(json.dumps(dict(documents=len(graph), errors=errors), ensure_ascii=False))
-    raise SystemExit(int(bool(errors)))
+    from icm_query import query_cli
+    result = query_cli(argparse.ArgumentParser(description=__doc__),
+                       Path(__file__).resolve().parents[1], audit)
+    print(json.dumps(result, ensure_ascii=False))
+    raise SystemExit(int(not result or isinstance(result, dict) and bool(result.get('errors'))))

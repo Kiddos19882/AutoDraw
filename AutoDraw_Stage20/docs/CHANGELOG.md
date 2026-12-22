@@ -1,3 +1,5 @@
+**2026-12-22 · ICM-09–20.** Добавлены [локальные контракты](icm/CONTEXT.md), инвентаризация объектов и зависимостей Git, реестр исторических отметок, поиск по экспериментам, контроль целостности и проверка восстановления. Программа, геометрия и правила live не менялись.
+
 **2026-12-22 · ICM.** Добавлены [вход для агентов](../../AGENTS.md), [контексты](icm/CONTEXT.md), журнал отрицательных гипотез и проверка маршрутов. Прежние статусы и планы доступны в снимках.
 
 **2026-11-28 · ENGINE-001 S5 A32 experimental Tab 8 replay.** A31.6 R6/20% full plan replaces A28.7's A27 input on the opt-in button; immutable archive verification, distinct A32 report schema and directory, shared Stage6 P1 and safety gates preserved. [A32 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a32--a316-full-live-replay-with-p1-2026-11-28); [DEC-069](DECISIONS.md#dec-069-s5-a31-user-visual-acceptance-and-a32-live-experiment-2026-11-28). Live test pending; ordinary defaults unchanged.

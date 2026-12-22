@@ -42,3 +42,22 @@
 Из корня запусти `python AutoDraw_Stage20/tools/icm_ledger.py ledger.json`. В отчёте CI ищи icm-ledger.json. Для раздела используются файл, строка и SHA checkout. Поля tags и mentions различают основные идентификаторы и упоминания. Значения levels и outcomes — встретившиеся маркеры. Судить о методике, критериях, параметрах, PNG, raw, независимости и принятии можно только по тексту раздела и связанным протоколам. Если доказательств нет, результат UNKNOWN.
 
 Отдельное поле tasks содержит все 387 исходных отметок с номером, строкой, контекстом и основанием разбора. TRACKED ведёт к текущей задаче. BLOCKED_THEN относится к моменту записи. EVIDENCE_FOUND означает, что есть материал для сверки. REVIEW_RUNTIME, REVIEW_VISUAL, REVIEW_EVIDENCE и REVIEW_SCOPE требуют проверки соответствующего вида. Автоматически не закрывать и не возобновлять. Нумерация действует только для исходного снимка bd051bd с проверенным SHA.
+
+## Дополнение по истории Actions
+
+22.12.2026 проверены успешные запуски перечисленных workflows на конкретных SHA. Для повторения выбирай runner на соответствующем SHA. Ссылки «Метод» открывают код рабочей ветки. E3 относится к выполнению workflow, визуальную оценку проверяй отдельно.
+
+| Вариант | Предмет | SHA и запуск | Реализация |
+|---|---|---|---|
+| A18 | Мосты F1 и упрощение | [19c0b007](https://github.com/Kiddos19882/AutoDraw/actions/runs/45558568570) | [Метод](../../../tests/run_engine001_s5_native_a18.py) |
+| A19 | Адаптивные ширины | [8dedd404](https://github.com/Kiddos19882/AutoDraw/actions/runs/45561522136) | [Метод](../../../tests/run_engine001_s5_native_a19.py) |
+| A20 | Расширенный перебор радиусов | [b5e9c3a2](https://github.com/Kiddos19882/AutoDraw/actions/runs/45562888542) | [Метод](../../../tests/run_engine001_s5_native_a20.py) |
+| A21 | Удаление лишних вершин | [1d11b5b4](https://github.com/Kiddos19882/AutoDraw/actions/runs/45565760896) | [Метод](../../../tests/run_engine001_s5_native_a21.py) |
+| A211 | Отдельная серия A211 | [a75ada50](https://github.com/Kiddos19882/AutoDraw/actions/runs/45645782226) | [Метод](../../../tests/run_engine001_s5_native_a211.py) |
+| A22 | Цветные контуры W2 | [7ef46515](https://github.com/Kiddos19882/AutoDraw/actions/runs/45652938899) | [Метод](../../../tests/run_engine001_s5_native_a22.py) |
+| A23 | Цветные контуры W1 | [b4d6db1c](https://github.com/Kiddos19882/AutoDraw/actions/runs/45675940182) | [Метод](../../../tests/run_engine001_s5_native_a23.py) |
+| A24 | Заливка по A23 | [d2628134](https://github.com/Kiddos19882/AutoDraw/actions/runs/45679872574) | [Метод](../../../tests/run_engine001_s5_native_a24.py) |
+| A26 | Повтор A16–A20 в цвете | [e59dc1ed](https://github.com/Kiddos19882/AutoDraw/actions/runs/45692663252) | [Метод](../../../tests/run_engine001_s5_native_a26.py) |
+| A27 | A17 R3 W1 и объединение штрихов | [f33791af](https://github.com/Kiddos19882/AutoDraw/actions/runs/45704720111) | [Метод](../../../tests/run_engine001_s5_native_a27.py) |
+
+В последовательности между A24 и A26 пропуск номера. По дереву ce63885, каноническим записям и поиску коммитов доказательств не найдено. Пропуск имеет статус UNKNOWN. Не интерполировать результаты.

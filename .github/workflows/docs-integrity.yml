@@ -6,6 +6,12 @@ on:
       - feature/image-geometry-optimization
     paths:
       - "AGENTS.md"
+      - "photo_enhancer/**"
+      - ".github/workflows/**"
+      - "AutoDraw_Stage20/tools/tests/test_icm*.py"
+      - "AutoDraw_Stage20/tests/**/*.py"
+      - "AutoDraw_Stage20/source/**/*.js"
+      - "AutoDraw_Stage20/*.py"
       - "AutoDraw_Stage20/tools/icm_*.py"
       - ".agents/skills/icm-architect/**"
       - "AutoDraw_Stage20/tools/check_icm.py"
@@ -19,7 +25,6 @@ on:
       - "AutoDraw_Stage20/tools/capability_catalog.py"
       - "AutoDraw_Stage20/tools/check_markdown_docs.py"
       - "AutoDraw_Stage20/tools/tests/test_check_markdown_docs.py"
-      - ".github/workflows/docs-integrity.yml"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +57,11 @@ jobs:
         run: |
           python -m unittest discover -s AutoDraw_Stage20/tools/tests -p "test_check_icm.py" -v
           python AutoDraw_Stage20/tools/check_icm.py --graph "$RUNNER_TEMP/icm-graph.json"
+      - name: Verify repository coverage and 15 fresh-process routes
+        run: |
+          python -m unittest discover -s AutoDraw_Stage20/tools/tests -p "test_icm*.py" -v
+          python AutoDraw_Stage20/tools/check_icm.py --coverage > "$RUNNER_TEMP/icm-coverage.json" || { cat "$RUNNER_TEMP/icm-coverage.json"; exit 1; }
+          echo "ICM coverage $(cat "$RUNNER_TEMP/icm-coverage.json")"
       - name: Test Markdown auditing logic
         run: python -m unittest discover -s AutoDraw_Stage20/tools/tests -p "test_check_markdown_docs.py" -v
       - name: Audit navigation, decisions and source history hashes
@@ -66,6 +76,7 @@ jobs:
         with:
           name: autodraw-markdown-integrity
           path: |
+            ${{ runner.temp }}/icm-coverage.json
             ${{ runner.temp }}/icm-inventory.json
             ${{ runner.temp }}/icm-ledger.json
             ${{ runner.temp }}/icm-graph.json

@@ -24,7 +24,7 @@ def classify(path):
     name = Path(path).name
     if path.startswith('.agents/'):
         return 'icm', 'EXTERNAL', 'vendored skill'
-    if path.startswith('.github/workflows/'):
+    if path.startswith('.github/workflows/') and path.endswith(('.yml', '.yaml')):
         return 'ci', 'ACTIVE', 'workflow definition'
     if path.startswith('photo_enhancer/'):
         return 'photo', 'ACTIVE', 'standalone utility'
@@ -170,12 +170,18 @@ def dependencies(repo, objects):
                 unresolved[path] = sorted(calls)
             if ui:
                 callbacks[path] = sorted(ui)
-        if ext in ('.yml', '.yaml'):
-            workflows[path] = dict(triggers=re.findall(
-                r'(?m)^  (push|workflow_dispatch|pull_request|schedule|workflow_call):', source),
-                filters=re.findall(r'''(?m)^\s+- ['"]?((?:AutoDraw_Stage20/|\.github/|\.gitattributes)[^'"\s]+)['"]?\s*$''', source),
+        if ext in ('.yml', '.yaml') and path.startswith('.github/workflows/'):
+            triggers = source.split('\njobs:', 1)[0]
+            events = re.findall(r'(?m)^  (push|workflow_dispatch|pull_request|schedule|workflow_call):', triggers)
+            category = ('documentation' if file.name == 'docs-integrity.yml' else
+                        'validation' if file.name == 'geometry-tests.yml' else
+                        'replay' if 'replay' in file.name else
+                        'research' if file.name.startswith(('engine001', 'fill001')) else 'review')
+            workflows[path] = dict(triggers=events, category=category,
+                trigger_source=triggers[:triggers.find('\npermissions:') if '\npermissions:' in triggers else None],
+                filters=re.findall(r"""(?m)^\s+- ['"]?(!?(?:AutoDraw_Stage20/|\.github/|\.agents/|AGENTS\.md|\.gitattributes)[^'"\s]*)['"]?\s*$""", triggers),
                 runners=sorted(set(re.findall(r'runs-on:\s*(.+)', source))),
-                dispatch='workflow_dispatch' in source)
+                dispatch='workflow_dispatch' in events)
         for token in set(re.findall(r'[\w./-]+\.(?:py|js|json|bat|ps1|yml|txt|html)\b', source)):
             if token in objects:
                 link(token, 'path')
@@ -183,6 +189,7 @@ def dependencies(repo, objects):
                 matches = names.get(Path(token).name, ())
                 if len(matches) == 1:
                     link(next(iter(matches)), 'name-candidate')
+    # Do not treat generated output as an orphan just because a static reference is absent.
     consumers = defaultdict(set)
     for src, edges in refs.items():
         for target, _ in edges:
@@ -202,7 +209,19 @@ def report(repo):
                    components=Counter(i['component'] for i in objects.values()),
                    no_history=sum(not i['last'] for i in objects.values()),
                    relations=Counter(k for i in objects.values() for _, k in i['dependencies']),
+                   workflow_classes=Counter(w['category'] for w in extra['workflows'].values()),
+                   undetected_triggers=sum(not w['triggers'] for w in extra['workflows'].values()),
                    workflows=len(extra['workflows']), parse_errors=len(extra['syntax_errors']))
+    candidates = [p for p, obj in objects.items() if p.endswith(('.py', '.js'))
+                  and not obj['consumers'] and obj['component'] not in ('icm', 'egret', 'data')]
+    duplicates = defaultdict(list)
+    for path, row in objects.items():
+        if row['kind'] == 'blob' and path.endswith(('.md', '.py', '.js', '.yml')):
+            duplicates[row['sha']].append(path)
+    extra['review_only'] = dict(no_static_consumers=candidates,
+                                identical_blobs=[sorted(v) for v in duplicates.values() if len(v) > 1])
+    summary.update(no_static_consumers=len(candidates),
+                   identical_groups=len(extra['review_only']['identical_blobs']))
     return dict(head=git(repo, 'rev-parse', 'HEAD').strip(), summary=summary,
                 objects=objects, **extra)
 
