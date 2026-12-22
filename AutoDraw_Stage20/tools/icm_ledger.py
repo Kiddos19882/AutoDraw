@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from check_markdown_docs import git_blob_sha
+from icm_review import correlate, scope_guide
 
 SNAPSHOT = 'TASKS_HISTORY_bd051bd.md'
 SERIES = re.compile(
@@ -61,7 +62,7 @@ def historical_tasks(docs):
             n = len(rows)+1
             status, basis = review(n, text[6:], active)
             rows.append(dict(id=f'bd051bd-{n:03}', line=line, section=section,
-                             status=status, basis=basis, source=SNAPSHOT, text=text[6:]))
+                             scope=scope_guide(n), status=status, basis=basis, source=SNAPSHOT, text=text[6:]))
     if len(rows) != 387:
         raise ValueError('Expected all 387 archived marks')
     return rows
@@ -125,7 +126,7 @@ def make_ledger(docs):
     tasks = historical_tasks(docs)
     records = index(docs)
     terms = set().union(*(row['tags']+row['mentions'] for row in records))
-    summary = dict(tasks=Counter(r['status'] for r in tasks), marks=len(tasks),
+    summary = dict(correlation=correlate(tasks, records), tasks=Counter(r['status'] for r in tasks), marks=len(tasks),
                    sections=len(records), documents=len({r['source'] for r in records}),
                    missing_A=[i for i in range(1,43) if 'A'+str(i) not in terms])
     return dict(summary=summary, tasks=tasks, evidence=records)

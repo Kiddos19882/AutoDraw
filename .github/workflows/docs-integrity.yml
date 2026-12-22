@@ -70,6 +70,18 @@ jobs:
         run: |
           python AutoDraw_Stage20/tools/check_markdown_docs.py --root AutoDraw_Stage20 --usage > "$RUNNER_TEMP/capability-usage.json"
           python -c 'import json,os; d=json.load(open(os.environ["RUNNER_TEMP"]+"/capability-usage.json")); print(json.dumps({"source_files_scanned":d["source_files_scanned"],"capabilities":d["catalog_count"],"import_cycle_candidates":d["preparation_import_cycles"],"root_import_cycle_candidates":d["preparation_root_import_cycles"],"direct_calls":{c["id"]:[x["path"] for x in c["consumers"] if x["status"]=="DIRECT_CALL_CANDIDATE"] for c in d["capabilities"]}},ensure_ascii=False))'
+      - name: Detect adapter audit changes
+        id: adapters
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet --no-renames HEAD^ HEAD -- AutoDraw_Stage20/tools/icm_inventory.py AutoDraw_Stage20/tools/icm_review.py AutoDraw_Stage20/source/{preparation,executor}/{models,image_processing} AutoDraw_Stage20/{geometry_models,shared_image_processing}; then
+            echo 'verify=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check adapter identity and both import orders
+        if: steps.adapters.outputs.verify == 'true'
+        working-directory: AutoDraw_Stage20
+        run: |
+          python -m pip install --only-binary=:all: Pillow==13.0.0 numpy==2.4.6 opencv-python==5.1.0.95
+          PYTHONPATH=.:source/preparation:source/executor python -m unittest discover -s tests -p test_import_resolution_diagnostics.py -v
       - name: Upload audit report
         if: always()
         uses: actions/upload-artifact@v4

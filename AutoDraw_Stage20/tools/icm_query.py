@@ -102,10 +102,14 @@ def coverage(root, data, ledger):
         problems.append('workflow inventory')
     if data['syntax_errors'] or data['summary']['no_history']:
         problems.append('incomplete history or syntax errors')
+    if any(not refs for t in ledger['tasks'] for refs in t['scope']['locators'].values()):
+        problems.append('missing historical decision')
     if ledger['summary']['marks'] != 387:
         problems.append('task snapshot coverage')
     return dict(head=data['head'], objects=len(objects), component_routes=len(CONTRACT),
-                unknown=len(unknown), missing=missing, stages=stages, workflows=len(actual),
+                unknown=len(unknown), missing=missing,
+                review={k: data['summary'][k] for k in ('candidate_roles', 'duplicate_roles',
+                                                         'import_choices', 'unresolved_choices')}, stages=stages, workflows=len(actual),
                 workflow_errors=workflow_errors, ledger=ledger['summary'], errors=problems)
 
 

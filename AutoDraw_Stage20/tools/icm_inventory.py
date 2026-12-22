@@ -6,6 +6,7 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from icm_review import adapter, data_role, review, role, shared_target
 from check_markdown_docs import markdown_links, local_target
 
 STAGE = 'AutoDraw_Stage20/'
@@ -47,13 +48,13 @@ def classify(path):
                     return area, 'GENERATED', 'result or generated corpus'
                 if rel.startswith(('data/palettes/', 'data/profiles/', 'data/calibration/')):
                     return area, 'ACTIVE', 'configuration or calibration'
-                return area, 'UNKNOWN', 'data provenance needs review'
+                return (area, *data_role(rel))
             if area == 'egret':
                 return area, 'EXTERNAL', 'captured engine'
             if area == 'tests' or '/tests/' in path or name.startswith(('engine001_', 'fill001_')):
                 return area, 'EXPERIMENTAL', 'test or research'
             if area == 'monitor' and name.endswith('.json'):
-                return area, 'UNKNOWN', 'capture or session state'
+                return (area, *data_role(rel))
             return area, 'ACTIVE', 'component by directory'
     return 'unmapped', 'UNKNOWN', 'no ownership rule'
 
@@ -99,7 +100,16 @@ def module_index(objects):
 
 def dependencies(repo, objects):
     modules = module_index(objects)
-    symbols = {}
+    symbols, adapters, choices = {}, {}, []
+    # Inspect the two compatibility packages before visiting their consumers.
+    for path in objects:
+        if re.fullmatch(r'AutoDraw_Stage20/source/(executor|preparation)/(models|image_processing)/[^/]+\.py', path):
+            try:
+                contract = adapter(ast.parse((repo/path).read_text(encoding='utf-8-sig')))
+            except SyntaxError:
+                continue
+            if contract:
+                adapters[path] = contract
     refs = defaultdict(set)
     names = defaultdict(set)
     unresolved, workflows, callbacks, errors = {}, {}, {}, []
@@ -133,7 +143,7 @@ def dependencies(repo, objects):
                 errors.append([path, exc.lineno, exc.msg])
                 continue
             imports, calls, ui = set(), set(), set()
-            symbols[path] = dict(definitions=[], calls=[])
+            symbols[path] = dict(definitions=[], calls=[], role=role(path, tree, adapters.get(path)))
             for node in ast.walk(tree):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     symbols[path]["definitions"].append((node.name, node.lineno))
@@ -164,8 +174,15 @@ def dependencies(repo, objects):
                 candidates = local or matches
                 if not candidates:
                     calls.add(name)
+                kind = 'import'
+                if len(candidates) > 1:
+                    provider = shared_target(candidates, adapters, modules)
+                    choices.append(dict(source=path, module=name, paths=sorted(candidates), provider=provider))
+                    kind = 'equivalent-adapter' if provider else 'possible-import'
+                    if provider:
+                        link(provider, 'canonical-provider')
                 for target in candidates:
-                    link(target, 'import' if len(candidates) == 1 else 'possible-import')
+                    link(target, kind)
             if calls:
                 unresolved[path] = sorted(calls)
             if ui:
@@ -197,7 +214,7 @@ def dependencies(repo, objects):
     for path in objects:
         objects[path].update(dependencies=sorted(refs.get(path, ())),
                              consumers=sorted(consumers.get(path, ())))
-    return dict(symbols=symbols, workflows=workflows, external_or_unresolved=unresolved,
+    return dict(symbols=symbols, adapters=adapters, import_choices=choices, workflows=workflows, external_or_unresolved=unresolved,
                 callback_sites=callbacks, syntax_errors=errors)
 
 
@@ -220,6 +237,13 @@ def report(repo):
             duplicates[row['sha']].append(path)
     extra['review_only'] = dict(no_static_consumers=candidates,
                                 identical_blobs=[sorted(v) for v in duplicates.values() if len(v) > 1])
+    checks = review(objects, extra['symbols'], extra['adapters'],
+                    extra['review_only']['identical_blobs'], candidates)
+    extra['review_only'].update(checks)
+    summary.update(candidate_roles=checks['counts'],
+                   duplicate_roles=Counter(g['role'] for g in checks['duplicate_review']),
+                   import_choices=len(extra['import_choices']),
+                   unresolved_choices=sum(not c['provider'] for c in extra['import_choices']))
     summary.update(no_static_consumers=len(candidates),
                    identical_groups=len(extra['review_only']['identical_blobs']))
     return dict(head=git(repo, 'rev-parse', 'HEAD').strip(), summary=summary,
