@@ -1,3 +1,7 @@
+## DEC-076. ICM для навигации и проверки контекста (2026-12-22)
+
+По решению пользователя внедрён [ICM Architect](https://github.com/RinDig/icm-architect/tree/8bc2f5610d3843b3ffa31a142effe6b6337fef3c) с локальными контрактами AutoDraw. Стабильные пути, журнал доказательств, разрешения и E0–E5 сохраняются. Актуальный статус только в PROJECT_STATUS. [Карта](icm/CONTEXT.md) задаёт маршрут. Прежние отметки не дают разрешения на запуск. Перенос кода и переименование внешних входов исключены из миграции.
+
 ## DEC-075. A27-V4-5990 selected for isolated live replay (2026-12-02)
 
 User selects exact V4 from independent A27 reconstruction, 2995 strokes/5990 vertices. Freeze new ZIP and canonical hash, preserve all supplied geometry and order. Permit 137 nonzero short paths only for this exact diagnostic identity; no shared no-collapse/safety relaxation or native-quality claim. Shared Stage6/P1 with inclusive 5990 cutoff, no changes to production defaults or other experiments. See [A27-V4 protocol](ENGINE001_S5_WV_SECOND_LANE_RESULTS.md#engine-001-s5-a27-v4-5990--isolated-live-replay-2026-12-02).

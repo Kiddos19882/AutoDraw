@@ -5,6 +5,10 @@ on:
     branches:
       - feature/image-geometry-optimization
     paths:
+      - "AGENTS.md"
+      - ".agents/skills/icm-architect/**"
+      - "AutoDraw_Stage20/tools/check_icm.py"
+      - "AutoDraw_Stage20/tools/tests/test_check_icm.py"
       - "AutoDraw_Stage20/**/*.md"
       - "AutoDraw_Stage20/docs/HISTORY_SNAPSHOT_PROVENANCE.json"
       # Contract rows are checked against Python AST, not just Markdown links.
@@ -35,6 +39,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Test ICM recovery and build dependency graph
+        run: |
+          python -m unittest discover -s AutoDraw_Stage20/tools/tests -p "test_check_icm.py" -v
+          python AutoDraw_Stage20/tools/check_icm.py --graph "$RUNNER_TEMP/icm-graph.json"
       - name: Test Markdown auditing logic
         run: python -m unittest discover -s AutoDraw_Stage20/tools/tests -p "test_check_markdown_docs.py" -v
       - name: Audit navigation, decisions and source history hashes
@@ -49,6 +57,7 @@ jobs:
         with:
           name: autodraw-markdown-integrity
           path: |
+            ${{ runner.temp }}/icm-graph.json
             ${{ runner.temp }}/docs-integrity.json
             ${{ runner.temp }}/capability-usage.json
           if-no-files-found: warn

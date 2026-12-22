@@ -1,20 +1,10 @@
-## CURRENT ENGINE-001 S4.6 quarantined original source contract E2 completed, source quality still BLOCKED (2026-11-23)
+# Регламент работы ИИ с AutoDraw
 
-[Signed technical E2](ENGINE001_BPRED001_S4R1_S46_SOURCE_CONTRACT_E2_RESULTS_2026-11-23.md) CI45074109363 SHA86c5133 original full4×2 deterministically emits source-only 12-array provenance/contour/region/game128 packets; independent ZIP SHA/9 CRC/48 arrays verified. S4.5 real important detail PARTIAL and prior DG1 original wV C125 FAIL remain. Explicit `admissible_for_gameplay=false`, source owner MISSING, source coordinates not native calibration, S5/production/Stage6/Bridge/Monitor/CHALK NOT_RUN. First failed CI45074001214 retained. Next original source-map quality/owner eligibility decision; no color coefficient search or threshold changes.
-
-## CURRENT ENGINE-001 / DEC-050 S4.4 contour source research PARTIAL, next S4.5 (2026-11-22)
-
-User requested ONE final color feasibility E1 and to move on if no material gain. [Final E1](ENGINE001_BPRED001_S4R1_GAMUT_FINAL_E1_AND_S44_HANDOFF_2026-11-22.md) -> [DEC-050](DECISIONS.md) stops color coefficient/ROI search without changing scientific original115, engineering color125 or source original strong edge>=75 both complex. Only source RESEARCH_ONLY CTR1 full ORIGINAL→fresh provisional DG1→actual original region/swatch-linked source pixel-corner contour segments is permitted. [Signed CTR1 source four-DEV E2](ENGINE001_BPRED001_S4R1_CTR1_E2_SOURCE_CONTOUR_RESULTS_2026-11-22.md) CI45065706514 technical13/13+4x2 PASS, but wV/EZAL original true strong within-one-source-atom missing3380/18806; important visual detail PARTIAL. **NEXT S4.5 original multi-DEV critical detail visual review**, conditional S4.6 map+provenance; S5/production/Stage6/Bridge/Monitor and formal independent BPRED-S4 blocked; no native/CHALK claims. Do not treat provisional DG1 wV source RGB131.668%>125 FAIL as accepted map or source owner.
-
-## DEC-049 detail-first source E2 policy after two original color tests (2026-11-22)
-
-[CHROMA-AB1 signed two DEV source tests](ENGINE001_BPRED001_S4R1_CHROMA_AB1_E2_TWO_COLOR_TEST_RESULTS_2026-11-22.md) triggered user-authorized **future engineering only** RGB MAE<=125% relative to fresh nearest128 original; never replace historical frozen scientific <=115%, formal BPRED-S4, or re-mark earlier RAG8/RAG9/AB1 FAIL. **No weakening of detail:** original strong source edge>=75% separately on both complex images, real preserved 1px source line/dot and eyes/face/hair/silhouette, true 4connected (source main,game128) paintable wV<5283/EZAL<38682, original alpha/UNKNOWN/SHAs, at least15% singletons remain required. DEC-047 full-original fresh-chain required for eventual native drawing. Neither CHROMA-AB1 variant currently accepted or production-admissible. S4.4/S5 and exact CHALK NOT_RUN.
-
-# Регламент работы ИИ с AutoDraw — краткий вход
+После пяти входных документов выбери [маршрут](icm/CONTEXT.md). Датированные протоколы применяй в границах их эксперимента. Сводки S4 сохранены в [снимке](AI_WORK_GUIDE_HISTORY_bd051bd.md). Для S4 учитывай DEC-049 и DEC-050.
 
 ## Правило работы с BPRED-S4-R1 (уточнение 2026-11-22)
 
-**Текущий [S4.1–S4.6](ENGINE001_BPRED001_BRUSH_PREDICTION_PLAN_2026-11-20.md):** S4 готовит **связные цветовые регионы, region-consistent игровые цвета, контур и координатно привязанный пакет карт** из полного исходного RGB/alpha. FIRST NEXT — одна задача **S4.2+S4.3**; затем S4.4 контур, S4.5 несколько разных DEV оригиналов, S4.6 интерфейс передачи S5. Проблему фрагментации FC1 нельзя решить локальной перекраской чёрной обводки, микродоработками PNG или старой картой.
+**Контракт [S4.1–S4.6](ENGINE001_BPRED001_BRUSH_PREDICTION_PLAN_2026-11-20.md):** S4 готовит **связные цветовые регионы, region-consistent игровые цвета, контур и координатно привязанный пакет карт** из полного исходного RGB/alpha. FIRST NEXT — одна задача **S4.2+S4.3**; затем S4.4 контур, S4.5 несколько разных DEV оригиналов, S4.6 интерфейс передачи S5. Проблему фрагментации FC1 нельзя решить локальной перекраской чёрной обводки, микродоработками PNG или старой картой.
 
 **Разделять уровни:** source-карты S4 E1/E2 и возможная end-to-end Egret E3 диагностика → инженерный `RESEARCH_ONLY` S5 с реальными widths1–10, spacing/overdraw/цветовым порядком/repair → S6 CHALK. Исходный **formal BPRED-S4** — отдельная независимая native validation модели кисти, пока `BLOCKED`: не превращать FC1 TECH PASS и качество карты в scientific PASS, не менять frozen thresholds, heldout split или production. Все проверки **нового полного** алгоритма обязаны запускать whole original→fresh maps→fresh strokes→native по DEC-047. Не требовать ручной попиксельной разметки DEV, не запускать тесты при разрешении только на документацию.
 

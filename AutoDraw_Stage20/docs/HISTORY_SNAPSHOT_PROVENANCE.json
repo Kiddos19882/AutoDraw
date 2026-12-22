@@ -47,6 +47,41 @@
       "source": "docs/AI_WORK_GUIDE.md",
       "archive": "docs/AI_WORK_GUIDE_HISTORY_THROUGH_2026-11-08.md",
       "git_blob_sha": "554d3554b72eae62a2608741dc579f3c45398ac4"
+    },
+    {
+      "source": "docs/README.md",
+      "archive": "docs/README_HISTORY_bd051bd.md",
+      "git_blob_sha": "3309b7ace2d26274ceeb69b0049fa97b81731a0c",
+      "source_commit": "bd051bd5653fb36d8365c9304e54d828d8726f94",
+      "snapshot_date": "2026-12-22"
+    },
+    {
+      "source": "docs/PROJECT_STATUS.md",
+      "archive": "docs/PROJECT_STATUS_HISTORY_bd051bd.md",
+      "git_blob_sha": "63315e16f70d2cbce1580e5de538c783ffec02e9",
+      "source_commit": "bd051bd5653fb36d8365c9304e54d828d8726f94",
+      "snapshot_date": "2026-12-22"
+    },
+    {
+      "source": "docs/TASKS.md",
+      "archive": "docs/TASKS_HISTORY_bd051bd.md",
+      "git_blob_sha": "153124a17df802c5a590b7f9b3a29378a2f96269",
+      "source_commit": "bd051bd5653fb36d8365c9304e54d828d8726f94",
+      "snapshot_date": "2026-12-22"
+    },
+    {
+      "source": "docs/ROADMAP.md",
+      "archive": "docs/ROADMAP_HISTORY_bd051bd.md",
+      "git_blob_sha": "3965546c48d17a23aed6a9fbe83eddc5a76b380f",
+      "source_commit": "bd051bd5653fb36d8365c9304e54d828d8726f94",
+      "snapshot_date": "2026-12-22"
+    },
+    {
+      "source": "docs/AI_WORK_GUIDE.md",
+      "archive": "docs/AI_WORK_GUIDE_HISTORY_bd051bd.md",
+      "git_blob_sha": "6a41ea7722fa1be6bdeb611bc894a83e80025c91",
+      "source_commit": "bd051bd5653fb36d8365c9304e54d828d8726f94",
+      "snapshot_date": "2026-12-22"
     }
   ]
 }
