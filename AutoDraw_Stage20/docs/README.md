@@ -4,6 +4,14 @@
 Затем выбери [маршрут ICM](icm/CONTEXT.md). Для продолжения опыта открой [реестр](icm/experiments/CONTEXT.md) и [решения](DECISIONS.md).
 Старые шапки и исходный индекс сохранены в [снимке](README_HISTORY_bd051bd.md). Для обычного старта достаточно первых строк до каталога.
 
+## Файлы игрового движка
+
+- [Архитектура и цикл рисования BoardPane](GAME_ENGINE_DRAWING_BOARD_ARCHITECTURE.md) — актуальная систематизация источников и открытых вопросов ENGINE-001.
+
+- [Текущий комплект клиентских bundle и manifest](../gameEngine/) — сохранённые файлы Egret/BoardPane. Копия в репозитории не доказывает соответствие именно текущей живой игре.
+- [Аудит движка, принятых точек и renderer](CHALK_GAME_ENGINE_POINT_COST_AND_BRUSH_WIDTH_2026-11-03.md) — сопоставление версий, доказательства и границы выводов.
+- [Game Monitor / Bridge API](GAME_MONITOR_BRIDGE_REFERENCE.md) — фактические интерфейсы наблюдателя.
+
 ## Каталог
 
 <details>

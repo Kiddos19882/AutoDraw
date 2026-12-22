@@ -25,3 +25,11 @@
 <a id="p1--активный-следующий-эксперимент-fill-001-smooth-ab"></a>
 
 [Прежний раздел TASKS](TASKS_HISTORY_bd051bd.md#p1--активный-следующий-эксперимент-fill-001-smooth-ab)
+
+<a id="ключевой-технический-вывод-для-fill-001-rs--связный-контур-вместо-глобального-уплотнения-scanline"></a>
+
+[Прежний раздел TASKS](TASKS_HISTORY_bd051bd.md#ключевой-технический-вывод-для-fill-001-rs--связный-контур-вместо-глобального-уплотнения-scanline)
+
+<a id="brush-footprint-capsule-001--per-segment-broad-phase-independent-oracle-и-benchmark-2026-11-04"></a>
+
+[Прежний раздел TASKS](TASKS_HISTORY_bd051bd.md#brush-footprint-capsule-001--per-segment-broad-phase-independent-oracle-и-benchmark-2026-11-04)
