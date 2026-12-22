@@ -122,13 +122,23 @@ def index(docs):
     return rows
 
 
+def missing_series(records):
+    """Coverage of experiment sources only. Administrative mentions are not runs."""
+    terms = set()
+    for row in records:
+        if row['source'] in {'WORK_LOG.md', 'ENGINEERING_INVARIANTS.md', 'EXPERIMENT_STANDARD.md'}:
+            continue
+        terms.update(row['tags'])
+        terms.update(row['mentions'])
+    return [i for i in range(1, 43) if 'A'+str(i) not in terms]
+
+
 def make_ledger(docs):
     tasks = historical_tasks(docs)
     records = index(docs)
-    terms = set().union(*(row['tags']+row['mentions'] for row in records))
     summary = dict(correlation=correlate(tasks, records), tasks=Counter(r['status'] for r in tasks), marks=len(tasks),
                    sections=len(records), documents=len({r['source'] for r in records}),
-                   missing_A=[i for i in range(1,43) if 'A'+str(i) not in terms])
+                   missing_A=missing_series(records))
     return dict(summary=summary, tasks=tasks, evidence=records)
 
 

@@ -44,3 +44,11 @@ class Review(unittest.TestCase):
         correlate(rows, records)
         self.assertEqual(['DIRECT_REFERENCE', 'TOPIC_ONLY', 'NO_MATCH'], [x['correlation'] for x in rows])
         self.assertTrue(all(x['status'] == 'REVIEW_RUNTIME' for x in rows))
+
+    def test_administrative_reference_cannot_fill_experiment_gap(self):
+        from icm_ledger import missing_series
+        note = dict(source='WORK_LOG.md', tags=['A25'], mentions=['A25'])
+        run = dict(source='TEST_RESULTS.md', tags=['A24'], mentions=[])
+        gaps = missing_series([note, run])
+        self.assertIn(25, gaps)
+        self.assertNotIn(24, gaps)
