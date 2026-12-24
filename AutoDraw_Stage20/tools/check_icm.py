@@ -7,7 +7,7 @@ from pathlib import Path
 from check_markdown_docs import heading_anchors, local_target, markdown_links
 
 CONTROL = ('PROJECT_STATUS', 'TASKS', 'ROADMAP')
-ROUTES = ('S0', 'S1', 'S2', 'S3', 'build', 'S0-S3', 'S4', 'S5', 'S5/vertices', 'S5/contours', 'S5/fill',
+ROUTES = ('agents', 'S0', 'S1', 'S2', 'S3', 'build', 'S0-S3', 'S4', 'S5', 'S5/vertices', 'S5/contours', 'S5/fill',
           'S5/egret', 'S6', 'live', 'architecture', 'experiments')
 
 

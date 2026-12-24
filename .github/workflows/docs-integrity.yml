@@ -9,6 +9,8 @@ on:
       - "photo_enhancer/**"
       - ".github/workflows/**"
       - "AutoDraw_Stage20/tools/tests/test_icm*.py"
+      - "AutoDraw_Stage20/tools/agent_*.py"
+      - "AutoDraw_Stage20/tools/tests/test_agent*.py"
       - "AutoDraw_Stage20/tests/**/*.py"
       - "AutoDraw_Stage20/source/**/*.js"
       - "AutoDraw_Stage20/*.py"
@@ -49,6 +51,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Check blind pairs and independent reports
+        run: |
+          python -m pip install --only-binary=:all: Pillow==13.0.0
+          python -m unittest discover -s AutoDraw_Stage20/tools/tests -p "test_agent*.py" -v
       - name: Index repository history, dependencies and Actions
         run: python AutoDraw_Stage20/tools/icm_inventory.py "$RUNNER_TEMP/icm-inventory.json"
       - name: Trace experiment evidence and archived tasks

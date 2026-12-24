@@ -19,6 +19,9 @@ CONTRACT = {
 }
 # Topic aliases choose files only. Facts always come from the checkout.
 TOPICS = (
+    (r'агент|agent|критик|critic|слеп.{0,6}сравн', 'docs/icm/agents/CONTEXT.md'),
+    (r'visual[ _-]?critic|визуальн.{0,6}критик', 'docs/icm/agents/VISUAL_CRITIC.md'),
+    (r'scientific[ _-]?critic|научн.{0,6}критик', 'docs/icm/agents/SCIENTIFIC_CRITIC.md'),
     (r'фото|photo|интерьер', 'photo'),
     (r'windows|сборк|собра|упаков|pyinstaller', 'build'),
     (r'палитр|palette|профил', 'data'),

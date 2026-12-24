@@ -1,5 +1,7 @@
 # AutoDraw
 
+[Проверка агентами](icm/agents/CONTEXT.md) · [Visual Critic](icm/agents/VISUAL_CRITIC.md) · [Scientific Critic](icm/agents/SCIENTIFIC_CRITIC.md)
+
 Прочитай [статус](PROJECT_STATUS.md) → [открытые задачи](TASKS.md) → [план](ROADMAP.md) → [регламент](AI_WORK_GUIDE.md).
 Затем выбери [маршрут ICM](icm/CONTEXT.md). Для продолжения опыта открой [реестр](icm/experiments/CONTEXT.md) и [решения](DECISIONS.md).
 Старые шапки и исходный индекс сохранены в [снимке](README_HISTORY_bd051bd.md). Для обычного старта достаточно первых строк до каталога.
