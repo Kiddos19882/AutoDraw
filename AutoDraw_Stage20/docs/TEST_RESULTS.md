@@ -1,3 +1,21 @@
+## S5 T41
+
+**2026-12-24 · ENGINE-001 · E3 PASS, качество PARTIAL.** [Протокол](icm/S5/CONTEXT.md) · [native 7/7](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634792798) · [общий CI 5/5 обязательных заданий](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634792963) · [Markdown](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634793109). SHA e651d94b4f2f92dbd299a0ad9fd9f0a05728cbc7. Сверены 7 SHA256 ZIP, 34 плана, метрики по PNG, контроль и счётчики. На пяти целях direct T2 воспроизведены V4 crop и V5 T3 plan JSON. Две дополнительные сцены прошли свежую подготовку RTV. Везде общая палитра цели. Для Second это включает #F39B77, у V4 5510 ошибок цвета против 5337 при старой оценке по палитре штрихов.
+
+| Сцена | Пропуски V4 / V5 / без приоритета | F1@2 V5 / без приоритета, % | Равные вершины | Слепой выбор при равенстве |
+|---|---|---|---|---|
+| Home | 843 / 385 / 829 | 86,36 / 80,16 | 78 | префикс без приоритета |
+| Hello | 216 / 390 / 218 | 91,82 / 71,28 | 1588 | V4 |
+| Pink | 352 / 496 / 203 | 98,35 / 95,08 | 922 | префикс V4 |
+| Second | 1798 / 2089 / 1861 | 89,26 / 85,84 | 1938 | префикс V4 |
+| wV | 3963 / 5013 / 3881 | 94,27 / 90,95 | 5674 | V5 matched |
+| hold-jpg | 669 / 835 / 668 | 93,77 / 89,26 | 1808 | V4 |
+| hold-png | 129 / 180 / 148 | 95,89 / 78,48 | 2166 | V5 matched |
+
+Visual Critic предпочёл V5 варианту без приоритета 7/7 и V4 на обеих новых сценах при общем лимите 5990. Scientific Critic отметил рост утечки без приоритета 7/7 и зависимость от порядка штрихов. При одинаковом числе вершин полные планы сопоставимы лишь на четырёх сценах. На Hello и hold-jpg резерв исчерпал бюджет до прямых штрихов. На Second префикс потерял позднюю заливку. У Home модель ошиблась в направлении изменения покрытия. Порогов приёмки не добавляли.
+
+В T4.1 варианты внутри одного run. Контракт ICM-25 требует два разных run. Использованы отдельная слепая разметка 16 пар, независимые ответы и проверки visual/scientific с дополнительной сверкой SHA, ID и PNG. Приёмка пользователя ожидается. E4 и E5 NOT_RUN, exact CHALK UNKNOWN.
+
 ## V5-T3
 
 **ENGINE-001 S5 independent V5 transfer T3, native E3 (2026-12-03):** [CI46997289657](https://github.com/Kiddos19882/AutoDraw/actions/runs/46997289657), code `97e1256f7f54b7f83b932952c4bff9e3469ebecb`, 5/5 real Egret BoardPane/WebGL SUCCESS. Frozen T2 direct-RTV inputs. Home/Hello/Pink/Second/wV: V5 strokes/vertices 56/321, 1083/3449, 588/1865, 1646/4602, 2477/5989; multi-vertex strokes 6/330/146/352/505. Boundary F1 at 2 backing px V4→V5 (%): 75.68→86.36, 71.30→91.82, 94.48→98.35, 84.93→89.26, 90.86→94.27. Foreground correct (%): 98.71→99.41, 91.16→90.87, 84.35→85.24, 94.55→94.65, 78.80→79.26. Leakage px: 5465→3686, 17749→8401, 7293→4983, 25236→20361, 24830→18040. RGB MAE and whole-ROI agreement improved 5/5; foreground coverage decreases 4/5, color correctness down 0.29pp on Hello. Visual comparative PARTIAL (Hello and Pink rounded, Home retains roof/arch irregularities, wV detail remains limited); user acceptance PENDING. Independent five artifact SHA256/105 ZIP CRC/frozen target/plan/scene/blank/control/counter/crop/recomputed boundary and color metrics PASS; Linux/Windows plan JSON identical 5/5. [Home](https://github.com/Kiddos19882/AutoDraw/actions/runs/46997289657/artifacts/15668785762), [Hello](https://github.com/Kiddos19882/AutoDraw/actions/runs/46997289657/artifacts/15667641973), [Pink](https://github.com/Kiddos19882/AutoDraw/actions/runs/46997289657/artifacts/15668501624), [Second](https://github.com/Kiddos19882/AutoDraw/actions/runs/46997289657/artifacts/15667616834), [wV](https://github.com/Kiddos19882/AutoDraw/actions/runs/46997289657/artifacts/15666214729). Comparative archive 114 files CRC PASS SHA256 `4059df88af8367906bd50c849a9b87c95e5844b29b275664fddb6d68c19f6d43`. [Markdown CI46997289631](https://github.com/Kiddos19882/AutoDraw/actions/runs/46997289631) SUCCESS; [validation CI46997289630](https://github.com/Kiddos19882/AutoDraw/actions/runs/46997289630) FAIL at unchanged A28/A28.5 integration, other four required jobs PASS. No live run, exact CHALK/E4/E5 NOT_RUN; no production promotion.
