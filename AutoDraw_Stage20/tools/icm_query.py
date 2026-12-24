@@ -18,7 +18,12 @@ CONTRACT = {
     'photo': '../photo_enhancer/CONTEXT.md', 'icm': 'docs/icm/architecture/CONTEXT.md',
 }
 # Topic aliases choose files only. Facts always come from the checkout.
+ENGINEER = r'algorithm[ _-]?engineer|open[ _-]?evolve|инженер[ _-]+алгоритм'
+REVIEWER = r'code[ _-]?reviewer|pr[ _-]?agent|ревьюер[ _-]+кода|ревью[ _-]+кода'
 TOPICS = (
+    (ENGINEER + '|' + REVIEWER, 'docs/icm/agents/CONTEXT.md'),
+    (ENGINEER, 'docs/icm/agents/ALGORITHM_ENGINEER.md'),
+    (REVIEWER, 'docs/icm/agents/CODE_REVIEWER.md'),
     (r'агент|agent|критик|critic|слеп.{0,6}сравн', 'docs/icm/agents/CONTEXT.md'),
     (r'visual[ _-]?critic|визуальн.{0,6}критик', 'docs/icm/agents/VISUAL_CRITIC.md'),
     (r'scientific[ _-]?critic|научн.{0,6}критик', 'docs/icm/agents/SCIENTIFIC_CRITIC.md'),

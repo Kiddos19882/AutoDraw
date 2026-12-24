@@ -2,6 +2,19 @@
 
 Вход в код — [check_icm.py](check_icm.py). От корня запускай python AutoDraw_Stage20/tools/check_icm.py. Markdown, реестр API и потребители проверяются через check_markdown_docs.py с --find и --usage.
 
+## Инженерные агенты · ICM-26
+
+[Профили](../docs/icm/agents/CONTEXT.md) доступны через --context "Algorithm Engineer" и --context "Code Reviewer". [Адаптер](agent_engineering.py) отдельно формирует команду для установленной программы. Без --execute только проверяет пути и печатает массив аргументов. Запускай из корня. В примерах входы подготовлены в соседней папке (п) lab.
+
+```powershell
+python AutoDraw_Stage20/tools/agent_engineering.py evolve --seed ../lab/seed.py --evaluator ../lab/evaluator.py --config ../lab/config.yaml --iterations 3 --output ../lab/trial01
+python AutoDraw_Stage20/tools/agent_engineering.py review --diff ../lab/change.diff --output ../lab/review01.json
+```
+
+Для реального запуска используй отдельное изолированное окружение на каждый инструмент, с установленным пакетом и настроенной моделью. Сверенные версии CLI — [OpenEvolve](https://github.com/algorithmicsuperintelligence/openevolve/blob/fd12748fd00085eaa2b7b23077e7b41518d76072/openevolve/cli.py) и [PR-Agent](https://github.com/The-PR-Agent/pr-agent/blob/7d2f080b63e2cd0d8f783491baac9e6b89b834e2/pr_agent/cli.py). Код зависимостей в проект не копируется. Перед --execute проверь разрешение на обработку данных моделью, расходы, содержимое входов и доступы. Процесс наследует переменные среды. Удали посторонние секреты. Ключи не передавай в командной строке.
+
+OpenEvolve выполняет сгенерированный код. Используй одноразовую песочницу без доступа к игре, рабочему репозиторию и токенам GitHub. В seed выдели изменяемый алгоритм. В evaluator задай evaluate(program_path), критерии и метрики протокола. Не используй отложенные сцены при поиске. Для PR-Agent подготовь очищенный UTF-8 diff между проверенными SHA. Режим локального diff не требует публикации в PR. Файл результата или каталог должны быть новыми, родительская папка существовать. Сохрани версии, ID, SHA, параметры и результаты вне Git. Успех процесса не означает приёмку результата.
+
 ## Связи
 
 [Проверка агентами](../docs/icm/agents/CONTEXT.md) использует [подготовку пар](agent_review.py) и [валидацию](agent_validation.py).

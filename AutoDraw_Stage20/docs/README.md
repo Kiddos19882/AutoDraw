@@ -1,6 +1,6 @@
 # AutoDraw
 
-[Проверка агентами](icm/agents/CONTEXT.md) · [Visual Critic](icm/agents/VISUAL_CRITIC.md) · [Scientific Critic](icm/agents/SCIENTIFIC_CRITIC.md)
+[Algorithm Engineer](icm/agents/ALGORITHM_ENGINEER.md) · [Code Reviewer](icm/agents/CODE_REVIEWER.md) · [Проверка агентами](icm/agents/CONTEXT.md) · [Visual Critic](icm/agents/VISUAL_CRITIC.md) · [Scientific Critic](icm/agents/SCIENTIFIC_CRITIC.md)
 
 Прочитай [статус](PROJECT_STATUS.md) → [открытые задачи](TASKS.md) → [план](ROADMAP.md) → [регламент](AI_WORK_GUIDE.md).
 Затем выбери [маршрут ICM](icm/CONTEXT.md). Для продолжения опыта открой [реестр](icm/experiments/CONTEXT.md) и [решения](DECISIONS.md).
