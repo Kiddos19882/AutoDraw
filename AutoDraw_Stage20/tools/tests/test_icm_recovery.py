@@ -13,7 +13,7 @@ from icm_inventory import classify
 
 CASES = [
     ('Продолжай проект', 'docs/TASKS.md', ['ENGINE-001', 'визуальную оценку']),
-    ('На каком этапе остановились?', 'docs/PROJECT_STATUS.md', ['V5-T3', 'PARTIAL']),
+    ('На каком этапе остановились?', 'docs/PROJECT_STATUS.md', ['V5-T4', 'V5-T3', 'PARTIAL']),
     ('Продолжай оптимизацию V5', 'S5/vertices/CONTEXT.md', ['T2', 'открытость', 'бюджета']),
     ('Как был получен Strong?', 'experiments/CONTEXT.md', ['A27', 'c32b405f', '29111']),
     ('Какие варианты пользователь одобрил?', 'experiments/CONTEXT.md', ['R2/T10', 'DEC-067', 'Симуляция']),
@@ -57,6 +57,7 @@ class Recovery(unittest.TestCase):
     def test_no_rgb_metric_as_experiment(self):
         self.assertIsNone(SERIES.search('A18.219417/B20.0309'))
         self.assertEqual('A15.1', SERIES.search('A15.1 R2').group())
+        self.assertEqual('V5-T4', SERIES.search('V5-T4 / T4.1').group())
 
     def test_impact_cycle(self):
         data = dict(objects={'x.py': dict(consumers=['t.py']),

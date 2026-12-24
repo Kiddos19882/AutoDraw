@@ -1,6 +1,6 @@
-## S5 T41
+## V5-T4
 
-**2026-12-24 · ENGINE-001 · E3 PASS, качество PARTIAL.** [Протокол](icm/S5/CONTEXT.md) · [native 7/7](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634792798) · [общий CI 5/5 обязательных заданий](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634792963) · [Markdown](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634793109). SHA e651d94b4f2f92dbd299a0ad9fd9f0a05728cbc7. Сверены 7 SHA256 ZIP, 34 плана, метрики по PNG, контроль и счётчики. На пяти целях direct T2 воспроизведены V4 crop и V5 T3 plan JSON. Две дополнительные сцены прошли свежую подготовку RTV. Везде общая палитра цели. Для Second это включает #F39B77, у V4 5510 ошибок цвета против 5337 при старой оценке по палитре штрихов.
+**2026-12-24 · ENGINE-001 S5 · T4.1 · E3 PASS, качество PARTIAL.** [Протокол](icm/S5/CONTEXT.md) · [native 7/7](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634792798) · [общий CI 5/5 обязательных заданий](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634792963) · [Markdown](https://github.com/Kiddos19882/AutoDraw/actions/runs/51634793109). SHA e651d94b4f2f92dbd299a0ad9fd9f0a05728cbc7. Сверены 7 SHA256 ZIP, 34 плана, метрики по PNG, контроль и счётчики. На пяти целях direct T2 воспроизведены V4 crop и V5 T3 plan JSON. Две дополнительные сцены прошли свежую подготовку RTV. Везде общая палитра цели. Для Second это включает #F39B77, у V4 5510 ошибок цвета против 5337 при старой оценке по палитре штрихов.
 
 | Сцена | Пропуски V4 / V5 / без приоритета | F1@2 V5 / без приоритета, % | Равные вершины | Слепой выбор при равенстве |
 |---|---|---|---|---|

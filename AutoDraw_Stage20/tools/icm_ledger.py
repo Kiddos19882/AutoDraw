@@ -9,7 +9,7 @@ from icm_review import correlate, scope_guide
 
 SNAPSHOT = 'TASKS_HISTORY_bd051bd.md'
 SERIES = re.compile(
-    r'(?<![\w])(?:A(?:211|[1-9]\d?)(?:\.\d{1,2})?(?!\.\d)|Strong(?:-14000)?|V[45]-T[123]|'
+    r'(?<![\w])(?:A(?:211|[1-9]\d?)(?:\.\d{1,2})?(?!\.\d)|Strong(?:-14000)?|V[45]-T[123]|V5-T4|'
     r'(?:BPRED|ENGINE|FILL|INT|GEOM|CORP|CHALK|MON)-?\d+[A-Z]?|'
     r'S[0-6](?:V\d+[A-Z]?|-R\d+(?:\.\d+)?)?|P4[A-Z]\d+|DEC-\d{3}|INV-\d+)'
     r'(?![\w])', re.I)
