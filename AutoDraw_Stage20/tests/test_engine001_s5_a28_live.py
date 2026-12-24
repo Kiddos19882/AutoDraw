@@ -269,17 +269,27 @@ assert.ok(call('bind').discovery.error);
         methods={n.name:n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef)}
         worker=methods["_firefox_worker"]
         start=methods["start_a28_live"]
-        start_src=ast.unparse(start)
-        self.assertIn("self.start_firefox_monitor()",start_src)
-        self.assertNotIn("open_firefox",start_src)
-        code=ast.unparse(worker)
-        for call in ("open_firefox()", "attach_monitor_after_confirmation(", 
-                     "wait_for_operator_firefox_foreground(", "self.on_a28_run("):
-            self.assertEqual(code.count(call),1)
-        self.assertLess(code.index("attach_monitor_after_confirmation("),code.index("self.on_a28_run("))
-        self.assertLess(code.index("wait_for_operator_firefox_foreground("),code.index("self.on_a28_run("))
-        self.assertLess(code.index("self.on_a28_run("),code.index("self._run_fill001_series_in_firefox("))
-        self.assertNotIn("NativeLiveReplay(", code)
+        def calls(node, name):
+            def matches(func):
+                if name.startswith("self."):
+                    return ast.unparse(func) == name
+                return ((isinstance(func, ast.Name) and func.id == name) or
+                        (isinstance(func, ast.Attribute) and func.attr == name))
+
+            return [(call.lineno, call.col_offset) for call in ast.walk(node)
+                    if isinstance(call, ast.Call) and matches(call.func)]
+
+        self.assertEqual(len(calls(start, "self.start_firefox_monitor")), 1)
+        self.assertNotIn("open_firefox", ast.unparse(start))
+        self.assertFalse(calls(worker, "NativeLiveReplay"))
+        order = []
+        for name in ("open_firefox", "attach_monitor_after_confirmation",
+                     "wait_for_operator_firefox_foreground", "self.on_a28_run",
+                     "self._run_fill001_series_in_firefox"):
+            positions = calls(worker, name)
+            self.assertEqual(len(positions), 1, name)
+            order.append(positions[0])
+        self.assertEqual(order, sorted(order))
         stage6=source.parents[1]/"executor/stage6_execute_plan.py"
         self.assertIn("replay = NativeLiveReplay(",stage6.read_text(encoding="utf-8"))
 

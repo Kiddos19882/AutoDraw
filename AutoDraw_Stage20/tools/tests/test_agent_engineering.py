@@ -53,6 +53,18 @@ class Engineering(unittest.TestCase):
                     backend.main(args + ["--ex"])
         self.run_backend.assert_not_called()
 
+    def test_bad_output_parent(self):
+        with patch('sys.stderr', new_callable=io.StringIO), patch('sys.stdout', new_callable=io.StringIO) as stream:
+            for args in (self.review, self.evolve):
+                for parent in (self.source, self.out):
+                    for flags in ([], ['--execute']):
+                        argv = args.copy()
+                        argv[argv.index('--output') + 1] = str(parent / 'result')
+                        with self.subTest(argv=argv, flags=flags), self.assertRaises(SystemExit):
+                            backend.main(argv + flags)
+        self.assertEqual(stream.getvalue(), '')
+        self.run_backend.assert_not_called()
+
     def test_invalid_inputs(self):
         with patch('sys.stderr', new_callable=io.StringIO):
             for args in (self.evolve[:-1] + ['0'], self.review[:-1] + [str(self.source)],

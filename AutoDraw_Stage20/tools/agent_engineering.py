@@ -19,6 +19,8 @@ def command(args):
     out = args.output.resolve()
     if out.is_relative_to(REPO) or out.exists():
         raise ValueError('use a new output path outside the repository')
+    if not out.parent.is_dir():
+        raise ValueError("output parent must be an existing directory")
     prefix = [sys.executable, '-I', '-m']
     if args.role == 'review':
         return prefix + ['pr_agent.cli', '--diff-file', input_file(args.diff),
