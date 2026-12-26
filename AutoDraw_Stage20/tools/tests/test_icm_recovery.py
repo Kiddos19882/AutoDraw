@@ -13,7 +13,7 @@ from icm_inventory import classify
 
 CASES = [
     ('Продолжай проект', 'docs/TASKS.md', ['ENGINE-001', 'визуальную оценку']),
-    ('На каком этапе остановились?', 'docs/PROJECT_STATUS.md', ['V5-T4', 'V5-T3', 'PARTIAL']),
+    ('На каком этапе остановились?', 'docs/PROJECT_STATUS.md', ['GEO1', 'V5-T4', 'V5-T3', 'PARTIAL']),
     ('Продолжай оптимизацию V5', 'S5/vertices/CONTEXT.md', ['T2', 'открытость', 'бюджета']),
     ('Как был получен Strong?', 'experiments/CONTEXT.md', ['A27', 'c32b405f', '29111']),
     ('Какие варианты пользователь одобрил?', 'experiments/CONTEXT.md', ['R2/T10', 'DEC-067', 'Симуляция']),
