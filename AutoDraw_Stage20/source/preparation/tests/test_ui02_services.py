@@ -43,7 +43,7 @@ class Services(unittest.TestCase):
                 self.session.start('https://other.example.org', telemetry=True)
             spawn.assert_called_once()
             self.assertEqual(spawn.call_args.args[0][-1], 'true')
-            self.assertEqual(spawn.call_args.kwargs['cwd'], str(self.root))
+            self.assertTrue(Path(spawn.call_args.kwargs['cwd']).samefile(self.root))
             self.assertTrue(self.session.running)
             self.assertFalse(self.session.bridge_snippet_path.exists())
 
@@ -56,7 +56,7 @@ class Services(unittest.TestCase):
                 patch('platform.system', return_value='Windows'), patch('subprocess.Popen') as spawn:
             self.session.start('https://example.org', telemetry=False)
             self.assertEqual(spawn.call_args.args[0][-1], 'false')
-            self.assertEqual(spawn.call_args.kwargs['cwd'], str(self.root))
+            self.assertTrue(Path(spawn.call_args.kwargs['cwd']).samefile(self.root))
             self.assertEqual(self.session.read_monitor(), 'monitor')
 
     def test_stale_or_unfinished_snippet(self):
