@@ -7,6 +7,7 @@ import queue
 import threading
 import json
 import re
+from experiment_registry import CATALOG
 from monitor_session import connected_monitor_session, monitor_directory, require_telemetry, telemetry_ready
 import time
 import uuid
@@ -191,38 +192,7 @@ class Fill001Tab:
             firefox, text="Остановить Firefox-сессию",
             command=self.stop_firefox_monitor,
         ).pack(side="left")
-        ttk.Button(
-            bridge_controls, text="A32: A31.6 R6 / 20% — Stage6 мышь + Monitor + Bridge",
-            command=self.start_a28_live,
-        ).pack(anchor="w", pady=(5, 0))
-        ttk.Button(
-            bridge_controls, text="A34: A33.6 RDP 2 px — Stage6 мышь + Monitor + Bridge",
-            command=lambda: self.start_a28_live("A34"),
-        ).pack(anchor="w", pady=(5, 0))
-        ttk.Button(
-            bridge_controls, text="A36: A35 RDP 3 px — Stage6 мышь + Monitor + Bridge",
-            command=lambda: self.start_a28_live("A36"),
-        ).pack(anchor="w", pady=(5, 0))
-        ttk.Button(
-            bridge_controls, text="A38: A37 combined-endpoint / 360 — Stage6 мышь + Monitor + Bridge",
-            command=lambda: self.start_a28_live("A38"),
-        ).pack(anchor="w", pady=(5, 0))
-        ttk.Button(
-            bridge_controls, text="A41: A40 Local 2 / 360 — Stage6 мышь + Monitor + Bridge (5990 CHALK)",
-            command=lambda: self.start_a28_live("A41"),
-        ).pack(anchor="w", pady=(5, 0))
-        ttk.Button(
-            bridge_controls, text="Strong: исходный / 1682 — Stage6 мышь + Monitor + Bridge (5990 CHALK)",
-            command=lambda: self.start_a28_live("STRONG"),
-        ).pack(anchor="w", pady=(5, 0))
-        ttk.Button(
-            bridge_controls, text="Strong-14000: 1682 штрихов / 14000 вершин — Stage6 + Monitor + Bridge (5990 CHALK)",
-            command=lambda: self.start_a28_live("STRONG14000"),
-        ).pack(anchor="w", pady=(5, 0))
-        ttk.Button(
-            bridge_controls, text="A27-V4: 2995 штрихов / 5990 вершин — Stage6 + Monitor + Bridge (5990 CHALK)",
-            command=lambda: self.start_a28_live("A27V4"),
-        ).pack(anchor="w", pady=(5, 0))
+        self._build_frozen_buttons(bridge_controls)
         ttk.Checkbutton(
             bridge_controls,
             text="После ROI выполнить один V5 через Stage6 (только при pointCount=1 и проверенной кисти)",
@@ -453,6 +423,15 @@ class Fill001Tab:
         except tk.TclError:
             pass
 
+    def _build_frozen_buttons(self, bridge_controls) -> None:
+        # Compatibility layout until UI-04. A catalog row has no authority to run.
+        for family in CATALOG.search(live_only=True):
+            for variant in family.variants:
+                ttk.Button(
+                    bridge_controls, text=variant.plan.button,
+                    command=lambda key=variant.id: self.start_a28_live(key),
+                ).pack(anchor="w", pady=(5, 0))
+
     def start_a28_live(self, experiment: str = "A32") -> None:
         """Opt-in frozen A32/A34/A36/A38/A41/Strong replay on the same Firefox and Stage6 owner."""
         if self._firefox_thread is not None and self._firefox_thread.is_alive():
@@ -460,58 +439,17 @@ class Fill001Tab:
             return
         from engine001_a28_live import error_summary
         from engine001_a285_native import palette_targets
-        if experiment == "A32":
-            from engine001_a32_live import load_plan
-            archive_name = "S5-A31-R6-budgeted-blossom"
-            label = "A32 — A31.6 R6 / 20%"
-            reference_name, control_name = "a31-native-reference.png", "a27-native-control.png"
-        elif experiment == "A34":
-            from engine001_a34_live import load_plan
-            archive_name = "S5-A33-fixed-count-vertices"
-            label = "A34 — A33.6 RDP 2 px (эксперимент)"
-            reference_name, control_name = "a33-rdp2-native-reference.png", "a31-native-control.png"
-        elif experiment == "A36":
-            from engine001_a36_live import load_plan
-            archive_name = "S5-A35-stronger-contour-vertices"
-            label = "A36 — A35 RDP 3 px (эксперимент)"
-            reference_name, control_name = "a35-rdp3-native-reference.png", "rdp2-native-control.png"
-        elif experiment == "A38":
-            from engine001_a38_live import load_plan
-            archive_name = "S5-A37-contour-reduction"
-            label = "A38 — A37 combined-endpoint / 360 (эксперимент)"
-            reference_name, control_name = "a37-combined-endpoint-native-reference.png", "rdp3-native-control.png"
-        elif experiment == "A41":
-            from engine001_a41_live import load_plan
-            archive_name = "S5-A40-cross-width-repair"
-            label = "A41 — A40 Local 2 (эксперимент)"
-            reference_name, control_name = "a40-local2-native-reference.png", "a38-native-control.png"
-        elif experiment == "A27V4":
-            from engine001_a27_v4_live import load_plan
-            archive_name = "A27-V4-5990-live.zip"
-            label = "A27-V4-5990 — независимый план (MODEL_ONLY)"
-            reference_name, control_name = "v4-model-reference.png", "a27-native-control.png"
-        elif experiment == "STRONG14000":
-            from engine001_strong14000_live import load_plan
-            archive_name = "Strong-vertex-optimization"
-            label = "Strong-14000 — независимое упрощение (MODEL_ONLY)"
-            reference_name, control_name = "strong14000-model-reference.png", "strong-original-native-control.png"
-        elif experiment == "STRONG":
-            from engine001_strong_live import load_plan
-            archive_name = "S5-independent-strong-native"
-            label = "Strong — исходный независимый план (эксперимент)"
-            reference_name, control_name = "strong-native-reference.png", "a27-native-control.png"
-        else:
-            raise ValueError("Unknown frozen live experiment")
-        quota_text = ("остановка перед новым штрихом при pointCount ≥ 5990/6000 (резерв 10 CHALK; текущий штрих может превысить порог)"
-                      if experiment in ("A41", "STRONG", "STRONG14000", "A27V4") else "резерв 300 CHALK")
+        plan = CATALOG.require_plan(experiment)
+        from fill001_series_stage6_execution import QUOTA_SAFETY_MARGIN
+        quota_text = plan.quota_text(QUOTA_SAFETY_MARGIN)
         selected = filedialog.askopenfilename(
-            parent=self.root, title=f"{experiment}: оригинальный ZIP {archive_name}",
+            parent=self.root, title=f"{experiment}: оригинальный ZIP {plan.archive}",
             filetypes=(("ZIP", "*.zip"),),
         )
         if not selected:
             return
         try:
-            paths, reference, control_reference = load_plan(selected)
+            paths, reference, control_reference = plan.adapter.load_plan(selected)
             if not callable(self.get_a28_palette_profile):
                 raise ValueError(f"{experiment}: источник сохранённой палитры вкладки 3 не подключён.")
             palette_path, profile = self.get_a28_palette_profile()
@@ -522,10 +460,8 @@ class Fill001Tab:
             # Tab 9 endpoints are retained as diagnostic data only. Stage6 owns the
             # confirmed track (including the shared averaging of the two Y values).
             if not messagebox.askyesno(
-                label, f"План: {len(paths)} штрихов, {sum(len(p['points']) for p in paths)} вершин.\nПалитра вкладки 3: {palette_path.name} ({len(profile['colors'])} цветов).\n"
-                + ("69 коротких ненулевых штрихов; эталон — MODEL_ONLY, не Egret.\n" if experiment == "STRONG14000" else "")
-                + ("137 коротких ненулевых штрихов; эталон — MODEL_ONLY, не Egret. "
-                   "При схлопывании после калибровки запуск блокируется.\n" if experiment == "A27V4" else "") +
+                plan.label, f"План: {len(paths)} штрихов, {sum(len(p['points']) for p in paths)} вершин.\nПалитра вкладки 3: {palette_path.name} ({len(profile['colors'])} цветов).\n"
+                + plan.warning +
                 "Откройте чистую тестовую доску, видимую палитру и ползунок; выключите сглаживание. "
                 f"Stage6 управляет физической мышью, {quota_text}, Alt/Stop для остановки; без Clear. Продолжить?",
                 icon="warning", parent=self.root,
@@ -534,8 +470,8 @@ class Fill001Tab:
             key = experiment.lower()
             out = self.output_dir / f"engine001_s5_{key}_native" / (key + "-" + uuid.uuid4().hex)
             out.mkdir(parents=True, exist_ok=False)
-            (out / reference_name).write_bytes(reference)
-            (out / control_name).write_bytes(control_reference)
+            (out / plan.reference).write_bytes(reference)
+            (out / plan.control).write_bytes(control_reference)
             self._a28_pending = (paths, out, profile, control, experiment)
             self._firefox_execute_series = False
             self.start_firefox_monitor()
@@ -550,24 +486,7 @@ class Fill001Tab:
             return
         from engine001_a28_live import utc
         paths, out, _, _, experiment = pending
-        if experiment == "A27V4":
-            from engine001_a27_v4_live import report_identity
-        elif experiment == "STRONG14000":
-            from engine001_strong14000_live import report_identity
-        elif experiment == "STRONG":
-            from engine001_strong_live import report_identity
-        elif experiment == "A41":
-            from engine001_a41_live import report_identity
-        elif experiment == "A38":
-            from engine001_a38_live import report_identity
-        elif experiment == "A36":
-            from engine001_a36_live import report_identity
-        elif experiment == "A34":
-            from engine001_a34_live import report_identity
-        elif experiment == "A32":
-            from engine001_a32_live import report_identity
-        else:
-            raise ValueError("Unknown frozen live experiment")
+        report_identity = CATALOG.require_plan(experiment).adapter.report_identity
         report = out / "report.json"
         if not report.exists():
             with report.open("x", encoding="utf-8") as f:

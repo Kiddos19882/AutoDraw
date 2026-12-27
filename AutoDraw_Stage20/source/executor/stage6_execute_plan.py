@@ -1559,29 +1559,13 @@ class Stage6App:
         session_id, output_dir, stop_event, log, finished_callback=None, experiment="A32",
     ) -> bool:
         """A32/A34/A36/A38/A41/Strong replay: borrow the confirmed slider track and shared Stage6 ownership."""
-        if experiment not in ("A32", "A34", "A36", "A38", "A41", "STRONG", "STRONG14000", "A27V4"):
-            raise ValueError("Unknown frozen live experiment")
+        from experiment_registry import CATALOG
+        adapter = CATALOG.require_plan(experiment).adapter
         if self.running or stop_event.is_set():
             raise RuntimeError(f"Stage6 busy or {experiment} stopped")
         # Read Tk fields on the UI thread, just as FILL and ordinary drawing do.
         calibration = self._read_brush_slider_calibration(check_area=False)
         from engine001_a285_native import NativeLiveReplay
-        if experiment == "A27V4":
-            from engine001_a27_v4_live import report_identity, validate_paths
-        elif experiment == "STRONG14000":
-            from engine001_strong14000_live import report_identity, validate_paths
-        elif experiment == "STRONG":
-            from engine001_strong_live import report_identity, validate_paths
-        elif experiment == "A41":
-            from engine001_a41_live import report_identity, validate_paths
-        elif experiment == "A38":
-            from engine001_a38_live import report_identity, validate_paths
-        elif experiment == "A36":
-            from engine001_a36_live import report_identity, validate_paths
-        elif experiment == "A34":
-            from engine001_a34_live import report_identity, validate_paths
-        else:
-            from engine001_a32_live import report_identity, validate_paths
         from engine001_a28_live import error_summary
         def worker():
             try:
@@ -1590,7 +1574,7 @@ class Stage6App:
                     bridge_root=bridge_root, session_id=session_id,
                     native_mouse=pyautogui, profile=profile,
                     brush_control=calibration, raw_brush_control=raw_brush_control,
-                    plan_identity=report_identity(), plan_validator=validate_paths,
+                    plan_identity=adapter.report_identity(), plan_validator=adapter.validate_paths,
                     progress_callback=lambda current,total,detail:self.root.after(
                         0,self._update_progress,current,total,detail),
                 )

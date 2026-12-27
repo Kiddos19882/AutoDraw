@@ -41,6 +41,38 @@ class UnifiedAppCoreTests(unittest.TestCase):
         self._environment_patch.stop()
         self._data_tempdir.cleanup()
 
+    def test_ui03_legacy_buttons_bind_independent_keys(self):
+        from chalk_fill_ui import Fill001Tab
+        tab = object.__new__(Fill001Tab)
+        tab.start_a28_live = Mock()
+        with patch("chalk_fill_ui.ttk.Button") as button:
+            tab._build_frozen_buttons(Mock())
+        tab.start_a28_live.assert_not_called()
+        for call in button.call_args_list:
+            call.kwargs["command"]()
+        self.assertEqual([call.args[0] for call in tab.start_a28_live.call_args_list],
+                         ["A32", "A34", "A36", "A38", "A41", "STRONG", "STRONG14000", "A27V4"])
+
+    def test_ui03_preview_cannot_open_zip_or_claim_stage6(self):
+        from chalk_fill_ui import Fill001Tab
+        tab = object.__new__(Fill001Tab)
+        tab._firefox_thread = None
+        executor = object.__new__(integrated_app.Stage6App)
+        executor._start_isolated_stage6_worker = Mock()
+        with patch("chalk_fill_ui.filedialog.askopenfilename") as dialog:
+            for key in ("GEO1-E-HOME", "BOARD-CLOSED-01-CW", "unknown"):
+                with self.subTest(key=key):
+                    with self.assertRaises(ValueError):
+                        tab.start_a28_live(key)
+                    with self.assertRaises(ValueError):
+                        executor.start_a28_single_run(
+                            paths=[], profile={}, raw_brush_control={}, driver=None,
+                            bridge_root=Path("unused"), session_id="test", output_dir=Path("unused"),
+                            stop_event=threading.Event(), log=Mock(), experiment=key,
+                        )
+        dialog.assert_not_called()
+        executor._start_isolated_stage6_worker.assert_not_called()
+
     def test_a28_automatically_reads_saved_tab3_profile(self):
         from palette_detection_ui import PaletteDetectionTab
         from palette_profiles import PaletteProfileError, save_palette_profile
