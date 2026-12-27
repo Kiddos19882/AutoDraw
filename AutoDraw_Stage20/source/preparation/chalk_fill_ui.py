@@ -7,7 +7,7 @@ import queue
 import threading
 import json
 import re
-import sys
+from monitor_session import connected_monitor_session, monitor_directory, require_telemetry, telemetry_ready
 import time
 import uuid
 from datetime import datetime, timezone
@@ -63,6 +63,8 @@ class Fill001Tab:
         output_dir: str | Path,
         *,
         brush_tab: Any,
+        bridge_controls=None,
+        calibration=None,
         on_transfer_plan: Callable[[dict[str, Any], Path], bool],
         on_start: Callable[[int, dict[str, Any], Path], bool],
         on_v5_run: Callable[..., bool] | None = None,
@@ -75,6 +77,8 @@ class Fill001Tab:
         self.output_dir = Path(output_dir).resolve() / "fill001"
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.brush_tab = brush_tab
+        self._bridge_controls = bridge_controls
+        self._calibration = calibration
         self.on_transfer_plan = on_transfer_plan
         self.on_start = on_start
         self.on_v5_run = on_v5_run
@@ -374,7 +378,7 @@ class Fill001Tab:
                 raise SeriesBlocked("Series evidence already exists: overwriting or resuming is forbidden")
             # Point-only Clear controls; BoardPane screenshot ROI comes from
             # the live native probe and must never depend on manual board_area.
-            clear_profile = getattr(self.brush_tab, "get_series_clear_profile", None)
+            clear_profile = getattr(self._profile, "get_series_clear_config", None) or getattr(self._profile, "get_series_clear_profile", None)
             profile = clear_profile() if callable(clear_profile) else None
             if not isinstance(profile, dict):
                 raise SeriesBlocked("Verified Brush Lab Clear button calibration is required")
@@ -512,7 +516,7 @@ class Fill001Tab:
                 raise ValueError(f"{experiment}: источник сохранённой палитры вкладки 3 не подключён.")
             palette_path, profile = self.get_a28_palette_profile()
             palette_targets(paths, profile)  # require exact confirmed colors before Firefox
-            control = self.brush_tab.get_brush_control()
+            control = self._profile.get_brush_control()
             if not callable(self.on_a28_run):
                 raise ValueError(f"{experiment}: общий исполнитель Stage6 не подключён.")
             # Tab 9 endpoints are retained as diagnostic data only. Stage6 owns the
@@ -590,7 +594,7 @@ class Fill001Tab:
                                 proxy_environment=proxy_environment_diagnostic())
         try:
             # Reuse the only shared Bridge, bound to the actual game iframe origin.
-            accepted = self.brush_tab.start_game_monitor_bridge(
+            accepted = self._bridge.start_game_monitor_bridge(
                 require_input_telemetry=True,
                 origin_override="https://eufbpet.hust.me/",
             )
@@ -648,7 +652,7 @@ class Fill001Tab:
             write_bridge_diagnostic(diagnostic_path, event, **fields)
         def process_exit():
             try:
-                process = getattr(self.brush_tab, "bridge_process", None)
+                process = getattr(self._session, "bridge_process", None)
                 return {"process_known": process is not None,
                         "exit_code": process.poll() if process is not None else None}
             except Exception as exc:
@@ -663,11 +667,8 @@ class Fill001Tab:
                 raise FirefoxMonitorError("Доска не подтверждена; действие отменено.")
             note("board_confirmed")
             self._firefox_messages.put(("CONNECTING", "Доска подтверждена. Внедрение Monitor и проверка Bridge…"))
-            if getattr(sys, "frozen", False):
-                monitor_dir = Path(sys.executable).resolve().parent / "game_monitor"
-            else:
-                monitor_dir = Path(__file__).resolve().parents[1] / "game_monitor"
-            snippet_path = getattr(self.brush_tab, "bridge_snippet_path", None)
+            monitor_dir = monitor_directory()
+            snippet_path = getattr(self._session, "bridge_snippet_path", None)
             if not isinstance(snippet_path, Path):
                 raise FirefoxMonitorError("Нет одноразового Bridge snippet.")
             deadline = time.monotonic() + 30
@@ -677,7 +678,7 @@ class Fill001Tab:
             note("snippet_wait_finished", snippet_present=snippet_path.is_file(),
                  snippet_name=snippet_path.name, **process_exit())
             from brush_radius_feedback import read_active_bridge_geometry
-            bridge_root = self.brush_tab.output_dir / "game_monitor_bridge"
+            bridge_root = self._session.output_dir / "game_monitor_bridge"
             previous = read_active_bridge_geometry(bridge_root)
             previous_sid = previous.get("session_id") if isinstance(previous, dict) else None
             note("before_attach", previous_session_id=previous_sid,
@@ -707,16 +708,14 @@ class Fill001Tab:
                         session = json.loads(session_file.read_text(encoding="utf-8"))
                         telemetry = session["bridge_configuration"]["inputTelemetry"]
                         status = session["bridge_diagnostics"]["last_monitor_status"]
-                        if (telemetry.get("requested") is True
-                                and telemetry.get("enabled") is True
-                                and status.get("version") == "0.2.4"
-                                and status.get("inputTelemetryEnabled") is True):
+                        if (session.get("session_id", ready["session_id"]) == ready["session_id"]
+                                and telemetry_ready(session)):
                             note("bridge_ready", session_id=ready["session_id"])
                             break
                         note("session_gate_rejected", telemetry_requested=telemetry.get("requested"),
                              telemetry_enabled=telemetry.get("enabled"), monitor_version=status.get("version"),
                              monitor_telemetry=status.get("inputTelemetryEnabled"))
-                    except (OSError, ValueError, KeyError, TypeError) as exc:
+                    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
                         note("session_gate_read_failed", error_type=type(exc).__name__)
                 self._firefox_stop.wait(0.5)
             else:
@@ -1284,10 +1283,23 @@ class Fill001Tab:
             "Не исполнять до verified mixed-width Stage6 handoff."
         )
 
+    @property
+    def _bridge(self):
+        return getattr(self, "_bridge_controls", None) or self.brush_tab
+
+    @property
+    def _session(self):
+        controls = getattr(self, "_bridge_controls", None)
+        return controls.session if controls is not None else self.brush_tab
+
+    @property
+    def _profile(self):
+        return getattr(self, "_calibration", None) or self.brush_tab
+
     def start_fill001_bridge(self) -> None:
         """Use the existing shared Bridge launcher with mandatory V3 telemetry."""
         try:
-            accepted = self.brush_tab.start_game_monitor_bridge(
+            accepted = self._bridge.start_game_monitor_bridge(
                 require_input_telemetry=True,
             )
         except (OSError, RuntimeError, ValueError, TypeError, AttributeError) as exc:
@@ -1307,20 +1319,20 @@ class Fill001Tab:
 
     def copy_fill001_monitor(self) -> None:
         """Copy the shipped Monitor; user selects the game iframe in DevTools."""
-        self.brush_tab.copy_game_monitor_source()
+        self._bridge.copy_game_monitor_source()
 
     def copy_fill001_bridge_snippet(self) -> None:
         """Copy only the one-time token from a live, V3-capable Bridge."""
-        process = getattr(self.brush_tab, "bridge_process", None)
+        process = getattr(self._session, "bridge_process", None)
         if (process is None or process.poll() is not None
-                or getattr(self.brush_tab, "bridge_input_telemetry_requested", None)
+                or getattr(self._session, "bridge_input_telemetry_requested", None)
                    is not True):
             self.bridge_status_var.set(
                 "BLOCKED: сначала запустите текущий Bridge с Input Telemetry ON "
                 "через кнопку 1. Старый или остановленный snippet копировать нельзя."
             )
             return
-        self.brush_tab.copy_game_monitor_bridge_snippet()
+        self._bridge.copy_game_monitor_bridge_snippet()
 
     def check_fill001_bridge(self) -> None:
         """Read actual same-session Bridge diagnostics, never assume connected."""
@@ -1330,30 +1342,8 @@ class Fill001Tab:
             # Allow checking the connection before creating any experiment.
             # This is not permission to execute: task-specific E4 preflight
             # remains mandatory when "Подготовить и запустить" is pressed.
-            from brush_radius_feedback import read_active_bridge_geometry
-            geometry = read_active_bridge_geometry(bridge_root)
-            if not isinstance(geometry, dict) or not geometry.get("board_detected"):
-                self.bridge_status_var.set(
-                    "НЕ ГОТОВО: нет свежей подключённой Monitor/Bridge сессии "
-                    "и одной обнаруженной игровой доской."
-                )
-                return
-            sid = geometry.get("session_id")
-            if not isinstance(sid, str) or not sid:
-                self.bridge_status_var.set("НЕ ГОТОВО: отсутствует ID Bridge-сессии.")
-                return
             try:
-                session = json.loads(
-                    (bridge_root / sid / "session.json").read_text(encoding="utf-8")
-                )
-                telemetry = session.get("bridge_configuration", {}).get("inputTelemetry", {})
-                status = session.get("bridge_diagnostics", {}).get("last_monitor_status", {})
-                if (not isinstance(telemetry, dict)
-                        or telemetry.get("requested") is not True
-                        or telemetry.get("enabled") is not True
-                        or status.get("version") != "0.2.4"
-                        or status.get("inputTelemetryEnabled") is not True):
-                    raise ValueError("Monitor 0.2.4 + Input Telemetry ON не подтверждены.")
+                sid = connected_monitor_session(bridge_root)
             except (OSError, ValueError, TypeError, AttributeError) as exc:
                 self.bridge_status_var.set(f"НЕ ГОТОВО: {exc}")
                 return
@@ -1364,7 +1354,7 @@ class Fill001Tab:
             )
             return
         if (task.get("experiment_protocol") == FILL001_AB_V3_PROTOCOL
-                and getattr(self.brush_tab, "bridge_input_telemetry_requested", None)
+                and getattr(self._session, "bridge_input_telemetry_requested", None)
                     is False):
             self.bridge_status_var.set(
                 "BLOCKED: Bridge запущен без обязательной Input Telemetry. "
@@ -1381,13 +1371,7 @@ class Fill001Tab:
             return
         if task.get("experiment_protocol") == FILL001_AB_V3_PROTOCOL:
             try:
-                session = json.loads(Path(ready["session_file"]).read_text(encoding="utf-8"))
-                config = session.get("bridge_configuration", {}).get("inputTelemetry", {})
-                status = session.get("bridge_diagnostics", {}).get("last_monitor_status", {})
-                if (config.get("requested") is not True
-                        or config.get("enabled") is not True
-                        or status.get("inputTelemetryEnabled") is not True):
-                    raise ValueError("Input Telemetry ON не подтверждена текущей сессией.")
+                require_telemetry(Path(ready["session_file"]), ready["session_id"])
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 self.bridge_status_var.set(f"BLOCKED: {exc}")
                 return
@@ -1819,7 +1803,8 @@ class Fill001Tab:
 
     def _capture_board_png(self, task: dict[str, Any], *, phase: str) -> Path:
         """Capture the actual calibrated client ROI; logical 460x240 is handled separately."""
-        config = self.brush_tab.get_calibration_profile() if callable(self.brush_tab.get_calibration_profile) else None
+        capture = getattr(self._profile, "get_experiment_capture_config", None) or getattr(self._profile, "get_calibration_profile", None)
+        config = capture() if callable(capture) else None
         if not isinstance(config, dict):
             raise ValueError("Профиль калибровки доски отсутствует.")
         region = self.brush_tab.get_canvas_area()

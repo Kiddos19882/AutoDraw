@@ -116,6 +116,7 @@ try:
     from chalk_fill_ui import Fill001Tab
     from brush_coordinate_transform import LOGICAL_BOARD_SIZE, transform_logical_brush_plan_to_screen
     from brush_calibration_ui import BrushCalibrationTab
+    from monitor_session import BridgeSession
 except ImportError as exc:  # pragma: no cover - exercised by packaging smoke test
     raise SystemExit(
         "Не удалось загрузить компоненты AutoDraw. Проверьте комплект поставки и зависимости.\n"
@@ -313,13 +314,16 @@ class AutoDrawUnifiedApp:
             self.data_paths["brush_calibration"],
             on_profile_saved=self._on_brush_calibration_saved,
         )
-        self._on_brush_calibration_saved(self.brush_calibration_tab.profile)
+        self.calibration = self.brush_calibration_tab.service
+        self._on_brush_calibration_saved(self.calibration.profile)
 
+        self.bridge_session = BridgeSession(self.data_paths["brush_tests"])
         self.brush_behavior_tab = BrushBehaviorTestTab(
             root,
             self.brush_test_tab_frame,
             self.data_paths["brush_tests"],
             AreaSelector,
+            bridge_session=self.bridge_session,
             get_canvas_size=self._get_brush_test_canvas_size,
             get_canvas_area=self._get_brush_test_canvas_area,
             get_brush_control=self._get_brush_test_brush_control,
@@ -328,11 +332,14 @@ class AutoDrawUnifiedApp:
             on_transfer_plan=self._transfer_brush_test_plan,
             on_brush_ready=self._start_brush_test_executor,
         )
+        self.bridge_controls = self.brush_behavior_tab.bridge_controls
         self.fill001_tab = Fill001Tab(
             root,
             self.fill001_tab_frame,
             self.data_paths["brush_tests"],
             brush_tab=self.brush_behavior_tab,
+            bridge_controls=self.bridge_controls,
+            calibration=self.calibration,
             on_transfer_plan=self._transfer_brush_test_plan,
             on_start=self._start_fill001_executor,
             on_v5_run=self._start_fill001_v5_stage6,
@@ -536,9 +543,12 @@ class AutoDrawUnifiedApp:
         )
 
 
+    def _calibration_source(self):
+        return getattr(self, "calibration", None) or getattr(self, "brush_calibration_tab", None)
+
     def _get_brush_test_canvas_area(self) -> dict[str, int] | None:
         """Prefer the dedicated calibration profile for brush experiments."""
-        calibration = getattr(self, "brush_calibration_tab", None)
+        calibration = self._calibration_source()
         profile = getattr(calibration, "profile", {}) if calibration is not None else {}
         region = profile.get("regions", {}).get("board_area") if isinstance(profile, dict) else None
         if region is not None:
@@ -553,7 +563,7 @@ class AutoDrawUnifiedApp:
 
     def _on_brush_calibration_saved(self, _profile: dict[str, Any] | None = None) -> None:
         """Keep the execution tab and brush-test tab aligned with the shared profile."""
-        calibration = getattr(self, "brush_calibration_tab", None)
+        calibration = self._calibration_source()
         if calibration is None:
             return
         control = calibration.get_brush_control()
@@ -566,16 +576,16 @@ class AutoDrawUnifiedApp:
 
     def _get_brush_test_calibration_profile(self) -> dict[str, Any] | None:
         """Return the saved, screen-compatible profile for ROI capture experiments."""
-        calibration = getattr(self, "brush_calibration_tab", None)
+        calibration = self._calibration_source()
         return calibration.get_experiment_capture_config() if calibration is not None else None
 
     def _get_brush_series_clear_profile(self) -> dict[str, Any] | None:
         """Native BoardPane ROI FILL001 needs a validated Clear point, not a manual board box."""
-        calibration = getattr(self, "brush_calibration_tab", None)
+        calibration = self._calibration_source()
         return calibration.get_series_clear_config() if calibration is not None else None
 
     def _get_brush_test_brush_control(self) -> dict[str, list[int]] | None:
-        calibration = getattr(self, "brush_calibration_tab", None)
+        calibration = self._calibration_source()
         return calibration.get_brush_control() if calibration is not None else None
 
     def _get_execution_canvas_area(self) -> dict[str, int] | None:
@@ -610,7 +620,7 @@ class AutoDrawUnifiedApp:
                 parent=self.root,
             )
             return False
-        calibration = getattr(self, "brush_calibration_tab", None)
+        calibration = self._calibration_source()
         calibrated_region = None
         calibration_profile = getattr(calibration, "profile", {}) if calibration is not None else {}
         if isinstance(calibration_profile, dict):
@@ -621,7 +631,7 @@ class AutoDrawUnifiedApp:
                 messagebox.showwarning(
                     "Область требует проверки",
                     "Область доски в профиле калибровки помечена как требующая проверки. "
-                    "Повторно выделите и подтвердите область на вкладке 8.",
+                    "Повторно выделите и подтвердите область на вкладке 9.",
                     parent=self.root,
                 )
                 self.notebook.select(self.brush_calibration_tab_frame)

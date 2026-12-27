@@ -16,15 +16,11 @@ from PIL import ImageGrab, Image, ImageTk
 from brush_calibration import (
     BrushCalibrationError,
     REGION_KEYS,
-    adapt_profile_to_screen,
+    CalibrationService,
     create_default_profile,
-    load_profile,
     missing_required_fields,
     normalize_point,
     normalize_region,
-    save_profile,
-    validate_profile,
-    series_clear_controls_from_profile,
 )
 
 POINT_LABELS = {
@@ -180,10 +176,10 @@ class BrushCalibrationTab:
         on_profile_saved: Callable[[dict[str, Any]], None] | None = None,
     ):
         self.root = root
-        self.profile_path = Path(profile_path).expanduser().resolve()
+        self.service = CalibrationService(
+            profile_path, self._screen_size, on_screen_change=self._screen_changed,
+        )
         self.on_profile_saved = on_profile_saved
-        self.profile: dict[str, Any]
-        self._dirty = False
         self._point_rows: dict[str, tuple[ttk.Label, ttk.Label]] = {}
         self._region_rows: dict[str, tuple[ttk.Label, ttk.Label]] = {}
         self._env_vars = {
@@ -209,21 +205,29 @@ class BrushCalibrationTab:
         size = pyautogui.size()
         return int(size.width), int(size.height)
 
+    @property
+    def profile_path(self):
+        return self.service.profile_path
+
+    @property
+    def profile(self):
+        return self.service.profile
+
+    @property
+    def _dirty(self):
+        return self.service.dirty
+
+    @_dirty.setter
+    def _dirty(self, value):
+        self.service.dirty = value
+
     def _load_initial_profile(self) -> None:
-        size = self._screen_size()
         if self.profile_path.is_file():
             try:
-                self.profile = load_profile(self.profile_path)
-                self.profile, changed = adapt_profile_to_screen(self.profile, size)
-                if changed:
-                    self._dirty = True
+                if self.service.load(self.profile_path):
                     self.status_var.set("Разрешение изменилось: координаты помечены для проверки. Сохрани профиль после проверки.")
             except (OSError, BrushCalibrationError) as exc:
-                # Keep the damaged file untouched; do not silently overwrite user data.
-                self.profile = create_default_profile(size)
                 self.status_var.set(f"Профиль не загружен; исходный файл сохранён без изменений: {exc}")
-        else:
-            self.profile = create_default_profile(size)
         self._sync_environment_vars()
 
     def _sync_environment_vars(self) -> None:
@@ -338,23 +342,19 @@ class BrushCalibrationTab:
         ttk.Label(outer, textvariable=self.status_var, wraplength=1050, justify="left").pack(anchor="w")
 
     def _ensure_screen_compatibility(self) -> bool:
-        """Invalidate old coordinates if the primary display changed during this session."""
         try:
-            adapted, changed = adapt_profile_to_screen(self.profile, self._screen_size())
+            return self.service.check_screen()
         except BrushCalibrationError as exc:
             self.status_var.set(f"Не удалось проверить разрешение экрана: {exc}")
-            return False
-        if not changed:
-            return False
-        self.profile = adapted
-        self._dirty = True
+            return True
+
+    def _screen_changed(self) -> None:
         self._sync_environment_vars()
         if self._point_rows or self._region_rows:
             self._refresh_view()
         self.status_var.set(
             "Разрешение экрана изменилось. Координаты помечены для проверки; повторно проверь элементы и сохрани профиль."
         )
-        return True
 
     def _refresh_view(self) -> None:
         for key, (value_label, status_label) in self._point_rows.items():
@@ -553,12 +553,10 @@ class BrushCalibrationTab:
         ttk.Button(actions, text="Область выбрана верно", command=confirm).pack(side="left")
         ttk.Button(actions, text="Закрыть без подтверждения", command=window.destroy).pack(side="right")
 
-    def _apply_environment(self) -> None:
-        env = self.profile["environment"]
-        size = self._screen_size()
-        env["screen_width"], env["screen_height"] = size
+    def _environment_form(self) -> dict[str, Any]:
+        env = {}
         env["calibrated_at_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        self.profile["brush_control_mode"] = self._brush_mode_labels.get(self.brush_mode_var.get())
+        env["brush_control_mode"] = self._brush_mode_labels.get(self.brush_mode_var.get())
         for key in ("browser", "browser_version"):
             env[key] = self._env_vars[key].get().strip()
         for key in ("browser_zoom_percent", "windows_scale_percent"):
@@ -571,15 +569,16 @@ class BrushCalibrationTab:
                 except ValueError as exc:
                     raise BrushCalibrationError(f"{key}: введи целое число или оставь поле пустым.") from exc
 
-    def _save(self) -> None:
+        return env
+
+    def _save(self, path=None) -> None:
         screen_changed = self._ensure_screen_compatibility()
         try:
-            self._apply_environment()
-            save_profile(self.profile_path, self.profile)
+            self._dirty = True
+            self.service.save(path, form=self._environment_form())
         except (OSError, BrushCalibrationError) as exc:
             messagebox.showerror("Не удалось сохранить профиль", str(exc), parent=self.root)
             return
-        self._dirty = False
         has_review_items = any(
             state == "needs_review"
             for group in self.profile["status"].values()
@@ -603,8 +602,7 @@ class BrushCalibrationTab:
         )
         if not path:
             return
-        self.profile_path = Path(path).expanduser().resolve()
-        self._save()
+        self._save(path)
 
     def _load_dialog(self) -> None:
         path = filedialog.askopenfilename(
@@ -614,14 +612,10 @@ class BrushCalibrationTab:
         if not path:
             return
         try:
-            profile = load_profile(path)
-            profile, changed = adapt_profile_to_screen(profile, self._screen_size())
+            changed = self.service.load(path)
         except (OSError, BrushCalibrationError) as exc:
             messagebox.showerror("Не удалось загрузить профиль", str(exc), parent=self.root)
             return
-        self.profile_path = Path(path).expanduser().resolve()
-        self.profile = profile
-        self._dirty = changed
         self._sync_environment_vars()
         self._refresh_view()
         self.status_var.set(
@@ -638,112 +632,27 @@ class BrushCalibrationTab:
             parent=self.root,
         ):
             return
-        self.profile = create_default_profile(self._screen_size())
+        self.service.profile = create_default_profile(self._screen_size())
         self._sync_environment_vars()
         self._dirty = True
         self._refresh_view()
         self.status_var.set("Профиль очищен в памяти. Нажми «Сохранить профиль», чтобы записать изменения.")
 
+    # Preserve the public tab API for existing test and executor integrations.
     def get_experiment_capture_config(self) -> dict[str, Any] | None:
-        """Return saved, screen-compatible calibration data for screenshot experiments."""
-        if self._ensure_screen_compatibility() or self._dirty:
-            return None
-        required_regions = ("board_area", "paint_meter_area")
-        for key in required_regions:
-            if self.profile["regions"].get(key) is None:
-                return None
-            if self.profile["status"]["regions"].get(key) == "needs_review":
-                return None
-        if self.profile["points"].get("clear_board") is None:
-            return None
-        if self.profile["status"]["points"].get("clear_board") == "needs_review":
-            return None
-        return {
-            "points": {key: dict(value) if isinstance(value, dict) else None
-                       for key, value in self.profile["points"].items()},
-            "regions": {key: dict(value) if isinstance(value, dict) else None
-                        for key, value in self.profile["regions"].items()},
-            "status": {
-                "points": dict(self.profile["status"]["points"]),
-                "regions": dict(self.profile["status"]["regions"]),
-            },
-            "profile_path": str(self.profile_path),
-            "screen_size": {
-                "width": self.profile["environment"].get("screen_width"),
-                "height": self.profile["environment"].get("screen_height"),
-            },
-        }
+        return self.service.get_experiment_capture_config()
 
     def get_series_clear_config(self) -> dict[str, Any] | None:
-        """Point-only Clear controls; native BoardPane owner supplies board ROI."""
-        if self._ensure_screen_compatibility() or self._dirty:
-            return None
-        return series_clear_controls_from_profile(
-            self.profile, profile_path=self.profile_path,
-        )
+        return self.service.get_series_clear_config()
 
     def get_board_area(self) -> dict[str, int] | None:
-        if self._ensure_screen_compatibility():
-            return None
-        region = self.profile["regions"].get("board_area")
-        if self._dirty or region is None or self.profile["status"]["regions"]["board_area"] == "needs_review":
-            return None
-        return dict(region)
+        return self.service.get_board_area()
 
     def get_canvas_size(self) -> tuple[int, int] | None:
-        area = self.get_board_area()
-        return (area["width"], area["height"]) if area else None
+        return self.service.get_canvas_size()
 
     def get_brush_control(self) -> dict[str, Any] | None:
-        self._ensure_screen_compatibility()
-        if self._dirty:
-            return {"mode": "unsaved"}
-        points = self.profile["points"]
-        states = self.profile["status"]["points"]
-        mode = self.profile.get("brush_control_mode")
-        if mode == "presets":
-            presets: dict[str, list[int]] = {}
-            for value in (7, 14, 20):
-                key = f"brush_{value}"
-                point = points.get(key)
-                if point and states.get(key) != "needs_review":
-                    presets[str(value)] = [point["x"], point["y"]]
-            return {"mode": mode, "presets": presets, "screen_size": {
-                "width": self.profile["environment"].get("screen_width"),
-                "height": self.profile["environment"].get("screen_height"),
-            }}
-        if mode == "slider":
-            control: dict[str, Any] = {"mode": mode}
-            point_1 = points.get("brush_slider_value_1")
-            point_30 = points.get("brush_slider_value_30")
-            if (
-                point_1 is not None and point_30 is not None
-                and states.get("brush_slider_value_1") != "needs_review"
-                and states.get("brush_slider_value_30") != "needs_review"
-            ):
-                # The executor drags from the value-30 endpoint toward value 1.
-                control["start"] = [point_30["x"], point_30["y"]]
-                control["end"] = [point_1["x"], point_1["y"]]
-            control["screen_size"] = {
-                "width": self.profile["environment"].get("screen_width"),
-                "height": self.profile["environment"].get("screen_height"),
-            }
-            return control
-        return {"mode": "unselected"}
+        return self.service.get_brush_control()
 
     def is_ready(self, brush_value: int | None = None) -> tuple[bool, list[str]]:
-        if self._ensure_screen_compatibility():
-            return False, ["screen_changed"]
-        if self._dirty:
-            return False, ["unsaved_profile"]
-        try:
-            missing = missing_required_fields(self.profile, brush_value)
-        except BrushCalibrationError:
-            return False, ["invalid_profile"]
-        for key, state in self.profile["status"]["points"].items():
-            if state == "needs_review" and self.profile["points"].get(key) is not None:
-                missing.append(key)
-        for key, state in self.profile["status"]["regions"].items():
-            if state == "needs_review" and self.profile["regions"].get(key) is not None:
-                missing.append(key)
-        return not missing, missing
+        return self.service.is_ready(brush_value)

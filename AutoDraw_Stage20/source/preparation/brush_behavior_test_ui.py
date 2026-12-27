@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import sys
 import uuid
 import ctypes
 import platform
@@ -13,7 +12,8 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Any
-from urllib.parse import urlsplit
+from monitor_session import BridgeSession
+from monitor_controls import BridgeControls
 
 import pyautogui
 from PIL import Image, ImageGrab
@@ -900,6 +900,27 @@ def build_brush_test_drawing_plan(
     }
 
 
+class _SessionField:
+    """Compatibility alias for the original tab's public Bridge attributes."""
+
+    def __init__(self, name, default):
+        self.name = name
+        self.default = default
+
+    def __get__(self, tab, owner):
+        if tab is None:
+            return self
+        if not hasattr(tab, "_bridge_controls"):
+            return tab.__dict__.get(self.name, self.default)
+        return getattr(tab._bridge_controls.session, self.name)
+
+    def __set__(self, tab, value):
+        if not hasattr(tab, "_bridge_controls"):
+            tab.__dict__[self.name] = value
+        else:
+            setattr(tab._bridge_controls.session, self.name, value)
+
+
 class BrushBehaviorTestTab:
     """Manual browser brush test matrix, screenshot capture, and raw-data storage."""
 
@@ -907,7 +928,7 @@ class BrushBehaviorTestTab:
         self, root: tk.Misc, parent: tk.Widget, output_dir: str | Path,
         area_selector_cls, *, get_canvas_size, get_canvas_area, on_transfer_plan, get_brush_control=None,
         get_calibration_profile=None, on_brush_ready=None,
-        get_series_clear_profile=None,
+        get_series_clear_profile=None, bridge_session=None,
     ):
         self.root = root
         self.output_dir = Path(output_dir).resolve()
@@ -956,9 +977,6 @@ class BrushBehaviorTestTab:
         self.game_monitor_summary: dict[str, Any] | None = None
         self._bridge_capture_poll_id: str | None = None
         self._geometry_poll_after_id: str | None = None
-        self.bridge_snippet_path: Path | None = None
-        self.bridge_process: subprocess.Popen | None = None
-        self.bridge_input_telemetry_requested = False
         self.last_record_path: Path | None = None
         self.brush_var = tk.StringVar(value="1")
         self.case_var = tk.StringVar(value="Расход краски — серия длинных линий")
@@ -994,6 +1012,9 @@ class BrushBehaviorTestTab:
         self.slider_start_var = tk.StringVar()
         self.slider_end_var = tk.StringVar()
         self.status_var = tk.StringVar(value="Выбери радиус и тест. Автоустановка 1–30 работает только с расширенным ползунком игры.")
+        self._bridge_controls = BridgeControls(
+            root, bridge_session or BridgeSession(self.output_dir), self.status_var,
+        )
         self._build(parent)
         self._load_brush_control_into_fields()
         self._chalk_block_recovery_scan_after_id = self.root.after(0, self._scan_chalk_block_recovery)
@@ -1208,40 +1229,27 @@ class BrushBehaviorTestTab:
         ttk.Label(outer, textvariable=self.status_var, wraplength=1150).pack(anchor="w", pady=(8, 0))
 
 
-    @staticmethod
-    def normalize_game_monitor_origin(value: str) -> str | None:
-        """Accept only a bare HTTPS origin copied from the game iframe."""
-        raw = str(value).strip()
-        if not raw or "?" in raw or "#" in raw:
-            return None
-        try:
-            parsed = urlsplit(raw)
-            _ = parsed.port
-        except ValueError:
-            return None
-        if (
-            parsed.scheme.lower() != "https"
-            or not parsed.hostname
-            or parsed.username is not None
-            or parsed.password is not None
-            or parsed.path not in ("", "/")
-            or parsed.query
-            or parsed.fragment
-            or any(character.isspace() for character in parsed.netloc)
-        ):
-            return None
-        return raw.rstrip("/")
+    normalize_game_monitor_origin = staticmethod(BridgeSession.normalize_game_monitor_origin)
+
+    bridge_process = _SessionField("bridge_process", None)
+    bridge_snippet_path = _SessionField("bridge_snippet_path", None)
+    bridge_input_telemetry_requested = _SessionField("bridge_input_telemetry_requested", False)
+
+    @property
+    def bridge_controls(self) -> BridgeControls:
+        # Legacy controllers may set individual process fields before initialization.
+        if not hasattr(self, "_bridge_controls"):
+            session = BridgeSession(getattr(self, "output_dir", Path(".")))
+            for name in ("bridge_process", "bridge_snippet_path", "bridge_input_telemetry_requested"):
+                if name in self.__dict__:
+                    setattr(session, name, self.__dict__.pop(name))
+            self._bridge_controls = BridgeControls(self.root, session, getattr(self, "status_var", None))
+        return self._bridge_controls
 
     def start_game_monitor_bridge(
         self, *, require_input_telemetry: bool | None = None,
         origin_override: str | None = None,
     ) -> bool:
-        """Launch the one shared Bridge, with an explicit FILL-001 opt-in mode.
-
-        None preserves the existing brush-lab scenario-dependent behavior.
-        True is required for FILL-001 V3; never silently reuse a Bridge that
-        was started without input telemetry.
-        """
         selected_scenario = TEST_CASES.get(self.case_var.get(), {})
         enable_input_telemetry = (
             bool(require_input_telemetry)
@@ -1250,155 +1258,15 @@ class BrushBehaviorTestTab:
                 and selected_scenario.get("id") in PAIRED_RENDERER_TEST_CASE_IDS
             )
         )
-        if self.bridge_process is not None and self.bridge_process.poll() is None:
-            if enable_input_telemetry != self.bridge_input_telemetry_requested:
-                expected_mode = (
-                    "режим с обязательной input telemetry (FILL-001 V3 / paired-renderer)"
-                    if enable_input_telemetry else "обычный режим без автоматического включения input telemetry"
-                )
-                messagebox.showwarning(
-                    "Game Monitor Bridge уже запущен",
-                    "Режим Bridge фиксируется при запуске. Для текущего выбранного сценария требуется: "
-                    f"{expected_mode}. Останови текущий Bridge (Ctrl+C в окне сервера) и запусти его заново.",
-                    parent=self.root,
-                )
-            else:
-                messagebox.showinfo(
-                    "Game Monitor Bridge",
-                    "Совместимый мост уже запущен. Используйте действующий одноразовый snippet.",
-                    parent=self.root,
-                )
-            return (
-                enable_input_telemetry == self.bridge_input_telemetry_requested
-            )
-        origin_value = origin_override if origin_override is not None else simpledialog.askstring(
-            "Запуск Game Monitor WebSocket",
-            "Вставь точный Origin игрового iframe. Получить его можно в Console iframe командой location.origin:",
-            parent=self.root,
+        return self.bridge_controls.start_game_monitor_bridge(
+            require_input_telemetry=enable_input_telemetry, origin_override=origin_override,
         )
-        if not origin_value:
-            return False
-        origin = self.normalize_game_monitor_origin(origin_value)
-        if origin is None:
-            messagebox.showerror(
-                "Некорректный Origin",
-                "Нужен точный HTTPS Origin без пути, query и fragment. Скопируй location.origin именно из игрового iframe.",
-                parent=self.root,
-            )
-            return False
-        if platform.system() != "Windows":
-            messagebox.showerror(
-                "Недоступный запуск",
-                "Кнопка запуска использует Windows .bat. На этой системе запусти game_monitor_bridge_server.py вручную.",
-                parent=self.root,
-            )
-            return False
-
-        if getattr(sys, "frozen", False):
-            app_root = Path(sys.executable).resolve().parent
-            bridge_dir = app_root / "game_monitor"
-            working_directory = app_root
-        else:
-            app_root = Path(__file__).resolve().parents[2]
-            bridge_dir = app_root / "source" / "game_monitor"
-            working_directory = app_root.parent
-        batch_path = bridge_dir / "start_game_monitor_bridge.bat"
-        if not batch_path.is_file():
-            messagebox.showerror(
-                "Файл запуска не найден",
-                f"Не найден файл:\n{batch_path}",
-                parent=self.root,
-            )
-            return False
-
-        snippet_dir = self.output_dir / "game_monitor_bridge"
-        snippet_path = snippet_dir / f"connection_snippet_{uuid.uuid4().hex}.js"
-        try:
-            snippet_dir.mkdir(parents=True, exist_ok=True)
-            snippet_path.unlink(missing_ok=True)
-            self.bridge_process = subprocess.Popen(
-                [
-                    "cmd.exe", "/c", "call", str(batch_path),
-                    origin, str(snippet_path), str(snippet_dir),
-                    "true" if enable_input_telemetry else "false",
-                ],
-                cwd=str(working_directory),
-                creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0),
-            )
-        except (OSError, subprocess.SubprocessError) as exc:
-            messagebox.showerror(
-                "Не удалось запустить WebSocket",
-                str(exc),
-                parent=self.root,
-            )
-            return False
-        self.bridge_snippet_path = snippet_path
-        self.bridge_input_telemetry_requested = enable_input_telemetry
-        telemetry_mode = (
-            "Для paired-renderer input telemetry включится автоматически после подключения snippet и восстановится при отключении Bridge. "
-            if enable_input_telemetry else
-            "Input telemetry автоматически не включается. "
-        )
-        self.status_var.set(
-            telemetry_mode
-            + "WebSocket запускается в отдельном окне. После появления сообщения о готовности скопируй snippet подключения."
-        )
-        return True
-
-    def _copy_text_to_clipboard(self, content: str, success_message: str) -> None:
-        self.root.clipboard_clear()
-        self.root.clipboard_append(content)
-        self.root.update_idletasks()
-        self.status_var.set(success_message)
-        messagebox.showinfo("Буфер обмена", success_message, parent=self.root)
 
     def copy_game_monitor_bridge_snippet(self) -> None:
-        """Copy the one-time-token snippet generated by the active local server."""
-        path = self.bridge_snippet_path
-        if path is None or not path.is_file():
-            messagebox.showwarning(
-                "Snippet пока не готов",
-                "Сначала запусти WebSocket и дождись появления в его окне строки Listening и готового snippet. Затем повтори копирование.",
-                parent=self.root,
-            )
-            return
-        try:
-            content = path.read_text(encoding="utf-8")
-        except OSError as exc:
-            messagebox.showerror("Ошибка чтения snippet", str(exc), parent=self.root)
-            return
-        if "__AUTODRAW_BRIDGE_TOKEN__" in content or "new WebSocket" not in content:
-            messagebox.showerror(
-                "Некорректный snippet",
-                "Файл подключения не содержит готовый одноразовый токен. Перезапусти WebSocket.",
-                parent=self.root,
-            )
-            return
-        self._copy_text_to_clipboard(
-            content,
-            "Готовый snippet подключения скопирован. Не публикуй его: он содержит одноразовый секретный токен.",
-        )
+        self.bridge_controls.copy_game_monitor_bridge_snippet()
 
     def copy_game_monitor_source(self) -> None:
-        """Copy the exact Game Monitor source shipped with this application."""
-        if getattr(sys, "frozen", False):
-            bridge_dir = Path(sys.executable).resolve().parent / "game_monitor"
-        else:
-            bridge_dir = Path(__file__).resolve().parents[1] / "game_monitor"
-        path = bridge_dir / "game_monitor.js"
-        try:
-            content = path.read_text(encoding="utf-8")
-        except OSError as exc:
-            messagebox.showerror(
-                "Не удалось прочитать game_monitor.js",
-                f"{path}\n\n{exc}",
-                parent=self.root,
-            )
-            return
-        self._copy_text_to_clipboard(
-            content,
-            "Полный исходник game_monitor.js скопирован. Вставь его в Console игрового iframe первым.",
-        )
+        self.bridge_controls.copy_game_monitor_source()
 
     def _load_brush_control_into_fields(self) -> None:
         """Populate visible brush coordinates from the saved calibration profile."""

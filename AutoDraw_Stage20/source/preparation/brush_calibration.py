@@ -326,3 +326,159 @@ def series_clear_controls_from_profile(
         "profile_path": str(profile_path) if profile_path is not None else None,
         "screen_size": {"width": width, "height": height},
     }
+
+
+class CalibrationService:
+    """One calibration draft shared by views and read-only workflow consumers."""
+
+    def __init__(self, path, screen_size, *, on_screen_change=None):
+        self.profile_path = Path(path).expanduser().resolve()
+        self._screen_size = screen_size
+        self._on_screen_change = on_screen_change
+        self.profile = create_default_profile(screen_size())
+        self.dirty = False
+
+    def load(self, path) -> bool:
+        """Do not replace the draft or its path on malformed input."""
+        path = Path(path).expanduser().resolve()
+        profile, changed = adapt_profile_to_screen(load_profile(path), self._screen_size())
+        self.profile_path, self.profile, self.dirty = path, profile, changed
+        return changed
+
+    def save(self, path=None, *, form=None) -> None:
+        self.dirty = True
+        self.check_screen()
+        candidate = deepcopy(self.profile)
+        if form is not None:
+            candidate["brush_control_mode"] = form["brush_control_mode"]
+            for key in ("browser", "browser_version", "browser_zoom_percent",
+                        "windows_scale_percent", "calibrated_at_utc"):
+                candidate["environment"][key] = form[key]
+        target = self.profile_path if path is None else Path(path).expanduser().resolve()
+        save_profile(target, candidate)
+        self.profile = candidate
+        self.profile_path = target
+        self.dirty = False
+
+    def check_screen(self) -> bool:
+        try:
+            adapted, changed = adapt_profile_to_screen(self.profile, self._screen_size())
+        except BrushCalibrationError:
+            self.dirty = True
+            raise
+        if changed:
+            self.profile = adapted
+            self.dirty = True
+            if self._on_screen_change is not None:
+                self._on_screen_change()
+        return changed
+
+    def _read_blocker(self) -> str | None:
+        try:
+            if self.check_screen():
+                return "screen_changed"
+        except BrushCalibrationError:
+            return "invalid_profile"
+        return "unsaved_profile" if self.dirty else None
+
+    def get_experiment_capture_config(self) -> dict[str, Any] | None:
+        """Return saved, screen-compatible calibration data for screenshot experiments."""
+        if self._read_blocker():
+            return None
+        required_regions = ("board_area", "paint_meter_area")
+        for key in required_regions:
+            if self.profile["regions"].get(key) is None:
+                return None
+            if self.profile["status"]["regions"].get(key) == "needs_review":
+                return None
+        if self.profile["points"].get("clear_board") is None:
+            return None
+        if self.profile["status"]["points"].get("clear_board") == "needs_review":
+            return None
+        return {
+            "points": {key: dict(value) if isinstance(value, dict) else None
+                       for key, value in self.profile["points"].items()},
+            "regions": {key: dict(value) if isinstance(value, dict) else None
+                        for key, value in self.profile["regions"].items()},
+            "status": {
+                "points": dict(self.profile["status"]["points"]),
+                "regions": dict(self.profile["status"]["regions"]),
+            },
+            "profile_path": str(self.profile_path),
+            "screen_size": {
+                "width": self.profile["environment"].get("screen_width"),
+                "height": self.profile["environment"].get("screen_height"),
+            },
+        }
+
+    def get_series_clear_config(self) -> dict[str, Any] | None:
+        """Point-only Clear controls; native BoardPane owner supplies board ROI."""
+        if self._read_blocker():
+            return None
+        return series_clear_controls_from_profile(
+            self.profile, profile_path=self.profile_path,
+        )
+
+    def get_board_area(self) -> dict[str, int] | None:
+        if self._read_blocker():
+            return None
+        region = self.profile["regions"].get("board_area")
+        if region is None or self.profile["status"]["regions"]["board_area"] == "needs_review":
+            return None
+        return dict(region)
+
+    def get_canvas_size(self) -> tuple[int, int] | None:
+        area = self.get_board_area()
+        return (area["width"], area["height"]) if area else None
+
+    def get_brush_control(self) -> dict[str, Any] | None:
+        if self._read_blocker():
+            return {"mode": "unsaved"}
+        points = self.profile["points"]
+        states = self.profile["status"]["points"]
+        mode = self.profile.get("brush_control_mode")
+        if mode == "presets":
+            presets: dict[str, list[int]] = {}
+            for value in (7, 14, 20):
+                key = f"brush_{value}"
+                point = points.get(key)
+                if point and states.get(key) != "needs_review":
+                    presets[str(value)] = [point["x"], point["y"]]
+            return {"mode": mode, "presets": presets, "screen_size": {
+                "width": self.profile["environment"].get("screen_width"),
+                "height": self.profile["environment"].get("screen_height"),
+            }}
+        if mode == "slider":
+            control: dict[str, Any] = {"mode": mode}
+            point_1 = points.get("brush_slider_value_1")
+            point_30 = points.get("brush_slider_value_30")
+            if (
+                point_1 is not None and point_30 is not None
+                and states.get("brush_slider_value_1") != "needs_review"
+                and states.get("brush_slider_value_30") != "needs_review"
+            ):
+                # The executor drags from the value-30 endpoint toward value 1.
+                control["start"] = [point_30["x"], point_30["y"]]
+                control["end"] = [point_1["x"], point_1["y"]]
+            control["screen_size"] = {
+                "width": self.profile["environment"].get("screen_width"),
+                "height": self.profile["environment"].get("screen_height"),
+            }
+            return control
+        return {"mode": "unselected"}
+
+    def is_ready(self, brush_value: int | None = None) -> tuple[bool, list[str]]:
+        blocker = self._read_blocker()
+        if blocker:
+            return False, [blocker]
+        try:
+            missing = missing_required_fields(self.profile, brush_value)
+        except BrushCalibrationError:
+            return False, ["invalid_profile"]
+        for key, state in self.profile["status"]["points"].items():
+            if state == "needs_review" and self.profile["points"].get(key) is not None:
+                missing.append(key)
+        for key, state in self.profile["status"]["regions"].items():
+            if state == "needs_review" and self.profile["regions"].get(key) is not None:
+                missing.append(key)
+        return not missing, missing
